@@ -719,11 +719,11 @@ function rules(text){
 function search(q){ const tk=norm(q).split(" ").filter(w=>w.length>=3||/^\d+$/.test(w)); if(!tk.length) return []; const out=[];
   P.forEach((p,i)=>{ if(tk.every(w=>p.key.includes(w))) out.push(i); }); return out.sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n6-P[a].n6); }
 
-let sample=null, tts=null, dict=null, voice=false, busy=false, voz="rounded";
+let sample=null, tts=null, dict=null, voice=false, busy=false, voz="buttery";
 const VOCES=[["rounded","Voz 1"],["buttery","Voz 2"],["glassy","Voz 3"],["airy","Voz 4"]];
 try{ const v=localStorage.getItem("atlas-voz"); if(v && VOCES.some(x=>x[0]===v)) voz=v; }catch(e){}
 VOCES.forEach(([k,l])=>{ const o=el("option",null,l); o.value=k; if(k===voz) o.selected=true; $("selVoz").appendChild(o); });
-function maleVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)); return vs.find(v=>/jorge|diego|pablo|carlos|juan|enrique|alvaro|raul|male|hombre/i.test(v.name)) || vs[0] || null; }catch(e){ return null; } }
+function maleVoice(){ try{ const all=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)), la=all.filter(v=>/^es[-_](MX|US|419)/i.test(v.lang)), vs=la.length?la:all; return vs.find(v=>/jorge|diego|pablo|carlos|juan|enrique|alvaro|raul|male|hombre/i.test(v.name)) || vs[0] || null; }catch(e){ return null; } }
 async function askClaude(text){
   const dist=rankList("d","ventas",1).slice(0,30).map(r=>r.name+"|"+r.n+"|"+Math.round(median(A.dist.get(r.k).pm))+"|"+A.dist.get(r.k).st).join("\n");
   const inm=rankList("inm","ventas",1).slice(0,30).map(r=>r.k+"|"+r.n+"|"+Math.round(median(A.inm.get(r.k).pm))+"|"+A.inm.get(r.k).st).join("\n");
@@ -752,8 +752,8 @@ function say(text){ if(!text) return;
   const e=$("say"); clearInterval(typer); orb.talk=Math.min(10,2+text.length*.05);
   if(reduce){ e.textContent=text; } else { let i=0; e.textContent=""; typer=setInterval(()=>{ i+=4; e.textContent=text.slice(0,i); if(i>=text.length) clearInterval(typer); },16); }
   if(voice){ const spoken=text.replace(/S\/ /g,"").replace(/\bm²/g,"metro cuadrado").slice(0,1900);
-    if(tts) tts.speak(spoken,{language:"es",voice:voz}).catch(()=>{});
-    else try{ const u=new SpeechSynthesisUtterance(spoken); u.lang="es-PE"; const mv=maleVoice(); if(mv) u.voice=mv; u.pitch=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(err){} }
+    if(tts) tts.speak(spoken,{language:"es-MX",voice:voz}).catch(()=>{});
+    else try{ const u=new SpeechSynthesisUtterance(spoken); u.lang="es-MX"; const mv=maleVoice(); if(mv) u.voice=mv; u.pitch=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(err){} }
 }
 async function run(text){
   text=String(text||"").trim(); if(!text||busy||!P.length) return; orb.busy=1.2;
