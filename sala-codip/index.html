@@ -1,17 +1,18 @@
 <title>Atlas CODIP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one-screen room in daylight. A 3D model of Lima fills the view, each project a building as tall as its floors; white glass panels float at the left and right edges, the command dock sits at the bottom. Atlas and everything it touches is orange; market data is blue. */
+/* Layout: one-screen room. A 3D model of Lima on a deep slate floor fills the view, each project a building as tall as the chosen measure; solid light cards sit at the left and right edges, the command dock at the bottom. Atlas and everything it touches is orange; market data is slate to white. */
 :root{
   color-scheme: light;
-  --bg:#e9eff4;
-  --glass:rgba(255,255,255,.82); --line:rgba(28,74,112,.22); --line-strong:rgba(28,74,112,.5);
-  --ink:#0f2a43; --ink2:#44627b; --ink3:#7890a3;
-  --blue:#1f6fa8; --mark:#2f8fc4; --mark-dim:#a9c6d9; --track:rgba(28,74,112,.1);
-  --amber:#e8730c; --amber-soft:rgba(232,115,12,.1); --amber-line:rgba(232,115,12,.55);
-  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#17232f;
+  --glass:rgba(250,251,252,.96); --line:rgba(23,35,47,.16); --line-strong:rgba(23,35,47,.42);
+  --ink:#14212d; --ink2:#3d4f60; --ink3:#5c6d7d;
+  --blue:#1d3b55; --mark:#2f4f6b; --mark-dim:#a9b8c5; --track:rgba(23,35,47,.1);
+  --amber:#f26a0a; --amber-soft:rgba(242,106,10,.1); --amber-line:rgba(242,106,10,.7);
+  --display:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"Inter","Segoe UI",system-ui,sans-serif;
+  --brand:"Chakra Petch","Inter",system-ui,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
@@ -22,39 +23,36 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .hud button,.hud input,.hud select,.hud .panel,.hud .dock,.hud .top > *{pointer-events:auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.brand{font-weight:600;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.brand{font-family:var(--brand);font-weight:600;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .brand em{font-style:normal;color:var(--amber)}
-.brand small{display:block;font:400 11px var(--mono);letter-spacing:.04em;color:var(--ink2);text-transform:none}
-.status{font:500 12px var(--display);letter-spacing:.06em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--amber);padding:5px 10px;border-radius:2px}
-.status small{display:block;font:400 10px var(--mono);letter-spacing:0;color:var(--ink2)}
+.brand small{display:block;font:400 12.5px var(--mono);letter-spacing:.04em;color:#c3d0dc;text-transform:none}
+.status{font:500 13px var(--display);letter-spacing:.06em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--amber);padding:5px 10px;border-radius:2px}
+.status small{display:block;font:400 12px var(--mono);letter-spacing:0;color:var(--ink2)}
 .spacer{flex:1}
-.btn,select.btn{font:500 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid var(--line);
+.btn,select.btn{font:500 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid var(--line);
   padding:7px 11px;border-radius:2px;cursor:pointer;backdrop-filter:blur(6px)}
 .btn:hover{border-color:var(--line-strong);color:var(--blue)}
 .btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible,.chip:focus-visible,.seg button:focus-visible,.card:focus-visible,.lnk:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
-.mid{display:flex;justify-content:space-between;gap:12px;min-height:0;perspective:1400px}
+.mid{display:flex;justify-content:space-between;gap:12px;min-height:0;}
 .col{display:flex;flex-direction:column;gap:10px;width:min(292px,30vw);min-height:0;overflow-y:auto;scrollbar-width:thin;pointer-events:none;transition:width .3s}
-.col.left{transform:rotateY(9deg);transform-origin:left center}
-.col.right{transform:rotateY(-9deg);transform-origin:right center}
 .col.right.wide{width:min(480px,43vw);transform:none !important}
-.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);padding:10px 12px 12px;position:relative;flex:none;box-shadow:0 6px 22px rgba(15,42,67,.08);
-  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
-.panel h2{margin:0 0 8px;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;align-items:center}
-.panel h2 .sub{font:400 10px var(--mono);letter-spacing:0;text-transform:none;color:var(--ink3)}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:6px;padding:10px 12px 12px;position:relative;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.panel h2{margin:0 0 8px;font:600 12.5px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.panel h2 .sub{font:400 12px var(--mono);letter-spacing:0;text-transform:none;color:var(--ink3)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .kpi b{display:block;font:600 20px var(--display);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
-.kpi span{font:400 10px var(--mono);color:var(--ink2)}
+.kpi span{font:400 12px var(--mono);color:var(--ink2)}
 .kpi.wide{grid-column:1 / -1}
-.kpi.wide b{font-size:30px;color:var(--blue)}
+.kpi.wide b{font-size:30px;color:var(--ink)}
 .seg{display:flex;gap:2px;flex-wrap:wrap}
-.seg button{font:600 10px var(--display);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid transparent;color:var(--ink3);padding:2px 5px;cursor:pointer;border-radius:2px}
+.seg button{font:600 12px var(--display);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid transparent;color:var(--ink3);padding:2px 5px;cursor:pointer;border-radius:2px}
 .seg button[aria-pressed="true"]{color:var(--blue);border-color:var(--line-strong)}
 .rows{display:flex;flex-direction:column;gap:5px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
-.row .nm{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .vl{font:400 11px var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
+.row .nm{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .vl{font:400 12.5px var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
 .row .bar{grid-column:1 / -1;height:5px;background:var(--track);border-radius:0 3px 3px 0}
 .row .bar i{display:block;height:100%;background:var(--mark);border-radius:0 3px 3px 0;transition:width .5s}
 .row:hover .bar i,.row.on .bar i{background:var(--amber)}
@@ -64,59 +62,60 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
 .yr.off i{background:var(--mark-dim)}
 .yr:hover i{background:var(--amber)}
 .yl{display:flex;gap:2px;margin-top:3px}
-.yl span{flex:1;text-align:center;font:400 9px var(--mono);color:var(--ink3);white-space:nowrap;overflow:visible;min-width:0}
-.note{font:400 10px var(--mono);color:var(--ink3);margin-top:6px;line-height:1.45}
-.legend{display:flex;align-items:center;gap:6px;font:400 10px var(--mono);color:var(--ink2)}
-.legend i{flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,#bfe3f2,#2f8fc4,#0b2f5e)}
+.yl span{flex:1;text-align:center;font:400 11px var(--mono);color:var(--ink3);white-space:nowrap;overflow:visible;min-width:0}
+.note{font:400 12px var(--mono);color:var(--ink3);margin-top:6px;line-height:1.45}
+.legend{display:flex;align-items:center;gap:6px;font:400 12px var(--mono);color:var(--ink2)}
+.legend i{flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,#4f6a82,#a3b8c9,#ffffff);border:1px solid var(--line)}
 
-#dos{border-color:var(--amber-line);background:rgba(255,255,255,.93)}
-#dos h2{color:var(--amber)}
+#dos{border-color:var(--amber-line);border-top:3px solid var(--amber);background:#fff}
+#dos h2{color:#c2520a}
 #dos h3{margin:0;font:600 19px var(--display);color:var(--ink);text-wrap:balance}
-#dos .who2{font:400 11px var(--mono);color:var(--ink2);margin:2px 0 10px}
+#dos .who2{font:400 12.5px var(--mono);color:var(--ink2);margin:2px 0 10px}
 .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .big div b{display:block;font:600 19px var(--display);font-variant-numeric:tabular-nums}
-.big div span{font:400 10px var(--mono);color:var(--ink2)}
+.big div span{font:400 12px var(--mono);color:var(--ink2)}
 .prog{height:6px;background:var(--track);border-radius:3px;margin:-2px 0 10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--amber)}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:400 11px var(--mono);font-variant-numeric:tabular-nums}
-th{font:600 9px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:3px 5px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font:400 12.5px var(--mono);font-variant-numeric:tabular-nums}
+th{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:3px 5px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
 td{text-align:right;padding:4px 5px;color:var(--ink);border-bottom:1px solid var(--track);white-space:nowrap}
 th:first-child,td:first-child,th.l{text-align:left}
-.sec{font:600 10px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:12px 0 5px}
-dl.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}
-dl.meta dt{color:var(--ink3);font:400 10px var(--mono);align-self:center}
+.sec{font:600 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:12px 0 5px}
+dl.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}
+dl.meta dt{color:var(--ink3);font:400 12px var(--mono);align-self:center}
 dl.meta dd{margin:0;text-align:right}
 .card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 9px;align-items:baseline;width:100%;background:none;border:0;border-bottom:1px solid var(--track);padding:7px 2px;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .card:hover{background:var(--amber-soft)}
-.card .ix{font:500 12px var(--mono);color:var(--amber);min-width:1.6em}
+.card .ix{font:600 13px var(--mono);color:#c2520a;min-width:1.6em}
 .card .nm{font:600 13px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .rt{font:400 11px var(--mono);color:var(--ink2);text-align:right}
-.card .sb{grid-column:2 / -1;font:400 10px var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rt{font:400 12.5px var(--mono);color:var(--ink2);text-align:right}
+.card .sb{grid-column:2 / -1;font:400 12px var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 td input{accent-color:var(--amber)}
-.lnk{background:none;border:0;padding:0;color:var(--ink);font:600 12px var(--display);cursor:pointer;text-align:left;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.lnk{background:none;border:0;padding:0;color:var(--ink);font:600 13px var(--display);cursor:pointer;text-align:left;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .lnk:hover{color:var(--amber)}
-td small{display:block;font:400 9px var(--mono);color:var(--ink3);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150px;overflow:hidden;text-overflow:ellipsis}
 
 .dockwrap{position:relative}
-.dock{background:rgba(255,255,255,.9);border:1px solid var(--amber-line);backdrop-filter:blur(8px);padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:880px;width:100%;margin:0 auto;box-shadow:0 8px 26px rgba(15,42,67,.1)}
+.dock{background:#fff;border:1px solid var(--amber-line);border-top:3px solid var(--amber);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:880px;width:100%;margin:0 auto;box-shadow:0 8px 26px rgba(15,42,67,.1)}
 .say{display:flex;gap:10px;align-items:flex-start;min-height:34px}
-.say .who{font:600 11px var(--display);letter-spacing:.16em;color:var(--amber);padding-top:2px;flex:none}
+.say .who{font:600 12.5px var(--brand);letter-spacing:.16em;color:var(--amber);padding-top:2px;flex:none}
 .say p{margin:0;font-size:14px;line-height:1.4;color:var(--ink);max-height:5.6em;overflow-y:auto;min-width:0}
 .cmd{display:flex;gap:6px}
 .cmd input{flex:1;min-width:0;background:#fff;border:1px solid var(--line-strong);color:var(--ink);font:400 14px var(--mono);padding:9px 10px;border-radius:2px}
 .cmd input::placeholder{color:var(--ink3)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.chip{flex:none;font:400 11px var(--mono);color:var(--ink2);background:none;border:1px solid var(--line);padding:3px 8px;border-radius:10px;cursor:pointer}
+.chip{flex:none;font:400 12.5px var(--mono);color:var(--ink2);background:none;border:1px solid var(--line);padding:3px 8px;border-radius:10px;cursor:pointer}
 .chip:hover{color:var(--blue);border-color:var(--blue)}
 .chip.f{color:var(--amber);border-color:var(--amber-line)}
-#tip{position:absolute;z-index:7;pointer-events:none;background:#fff;border:1px solid var(--line-strong);padding:6px 9px;font:400 11px var(--mono);color:var(--ink2);max-width:250px;border-radius:2px;box-shadow:0 4px 14px rgba(15,42,67,.15)}
+#tip{position:absolute;z-index:7;pointer-events:none;background:#fff;border:1px solid var(--line-strong);padding:6px 9px;font:400 12.5px var(--mono);color:var(--ink2);max-width:250px;border-radius:2px;box-shadow:0 4px 14px rgba(15,42,67,.15)}
 #tip b{display:block;font:600 13px var(--display);color:var(--ink)}
-.hint{position:absolute;left:50%;transform:translateX(-50%);font:400 10px var(--mono);color:var(--ink2);bottom:100%;margin-bottom:6px;white-space:nowrap}
+.hint{position:absolute;left:50%;transform:translateX(-50%);font:400 12px var(--mono);color:#b4c3d1;bottom:100%;margin-bottom:6px;white-space:nowrap}
 .mob,.sheetbar,#strip{display:none}
-.btn.alert{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
-.tag{font:600 9px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-line);padding:0 4px;border-radius:2px;white-space:nowrap}
-.pos{color:var(--amber)} .neg{color:var(--blue)}
+.btn.alert{border-color:var(--amber);color:#fff;background:var(--amber)}
+.btn.alert:hover{color:#fff;border-color:#fff}
+.tag{font:600 11px var(--display);letter-spacing:.03em;color:#b34700;border:1px solid var(--amber-line);padding:0 4px;border-radius:2px;white-space:nowrap}
+.pos{color:#c2520a;font-weight:600} .neg{color:var(--blue)}
 /* phone: the map takes the screen; figures ride in a strip, panels and sheets slide up from the bottom */
 @media (max-width:760px){
   .mob{display:inline-block}
@@ -124,20 +123,20 @@ td small{display:block;font:400 9px var(--mono);color:var(--ink3);max-width:150p
   .top{gap:6px}
   .brand{font-size:17px;flex:1}
   .brand small,.spacer,#selVoz,.hint{display:none}
-  .status{order:5;flex:1 1 100%;font-size:11px;padding:4px 8px}
+  .status{order:5;flex:1 1 100%;font-size:12.5px;padding:4px 8px}
   .status small{display:inline;margin-left:6px}
-  .btn{padding:6px 8px;font-size:11px}
+  .btn{padding:6px 8px;font-size:12.5px}
   #strip{display:flex;order:6;flex:1 1 100%;gap:6px;overflow-x:auto;scrollbar-width:none}
   #strip div{flex:none;background:var(--glass);border:1px solid var(--line);padding:4px 9px;border-radius:2px}
   #strip b{display:block;font:600 15px var(--display);font-variant-numeric:tabular-nums}
-  #strip span{font:400 9px var(--mono);color:var(--ink2)}
+  #strip span{font:400 11px var(--mono);color:var(--ink2)}
   .mid{display:none}
   .mid.open{display:flex;flex-direction:column;justify-content:flex-start;position:fixed;z-index:6;left:0;right:0;bottom:0;max-height:74%;overflow-y:auto;perspective:none;pointer-events:auto;gap:10px;
     background:rgba(240,245,249,.98);border-top:2px solid var(--amber);box-shadow:0 -10px 30px rgba(15,42,67,.18);
     padding:0 max(12px, env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-right, 0px))}
   .mid.open.full{top:env(safe-area-inset-top, 0px);max-height:none}
   .mid.full .col.left{display:none}
-  .sheetbar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:rgba(240,245,249,.98);padding:8px 0 6px;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+  .sheetbar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:rgba(240,245,249,.98);padding:8px 0 6px;font:600 12.5px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
   .col,.col.right.wide{flex-direction:column;width:auto;overflow:visible;flex:none;pointer-events:auto}
   .col.left,.col.right{transform:none !important}
   .panel{width:auto;backdrop-filter:none;background:#fff;clip-path:none;box-shadow:none}
@@ -158,6 +157,7 @@ td small{display:block;font:400 9px var(--mono);color:var(--ink3);max-width:150p
     <span class="status" id="status">Cargando la base…</span>
     <span class="spacer"></span>
     <button class="btn alert" id="btnAl">Alertas</button>
+    <button class="btn" id="btnDist">Distritos</button>
     <button class="btn" id="btnInm">Inmobiliarias</button>
     <button class="btn mob" id="btnDatos" aria-pressed="false">Datos</button>
     <button class="btn" id="btnVoz" aria-pressed="false" title="Que Atlas responda en voz alta">Voz</button>
@@ -263,7 +263,7 @@ function el(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.classNa
 /* ---------- data ---------- */
 // P[i].u = 7 values per unit: dorm, area×10, sold, month index (0 = ene-2025; -1 stock), closing S//m², sale price/100, list price/100
 let P=[], M=21, corte="";
-const state={ f:{dist:null, inm:null, dorms:null}, per:[10,21], perKey:"12", metric:"pisos", dim:"d", sel:null, view:null, back:[], cands:null, candKind:"proj", candTitle:"", inmSel:null, pt:null, picked:null, hl:null, sheet:false };
+const state={ f:{dist:null, inm:null, dorms:null}, per:[10,21], perKey:"12", metric:"pisos", dim:"d", sel:null, view:null, back:[], cands:null, candKind:"proj", candTitle:"", inmSel:null, distSel:null, inmDist:null, pt:null, picked:null, hl:null, sheet:false };
 const MET={ pisos:{lb:"Pisos"}, ventas:{lb:"Ventas"}, stock:{lb:"Stock"}, pm2:{lb:"S/ m²"}, ticket:{lb:"Ticket"}, area:{lb:"Área"} };
 let A=null;
 const km = (p,pt) => Math.hypot(p.x-pt.x,p.z-pt.z);
@@ -292,7 +292,7 @@ function aggregate(){
 }
 
 /* ---------- 3D room ---------- */
-const canvas=$("scene"), BG=0xe9eff4;
+const canvas=$("scene"), BG=0x17232f;
 const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.setClearColor(BG,1);
@@ -300,19 +300,19 @@ const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(BG,0.007);
 scene.add(new THREE.AmbientLight(0xffffff,.72)); { const d=new THREE.DirectionalLight(0xffffff,.55); d.position.set(-30,60,25); scene.add(d); }
 const camera=new THREE.PerspectiveCamera(50,1,0.1,600);
 const cam={ tx:0,tz:0, th:0.5, ph:0.95, r:40, gtx:0,gtz:0, gth:0.5, gph:0.95, gr:40, idle:0 };
-const AMBER=0xe8730c, GEO={lat:-12.09,lon:-77.03,k:Math.cos(-12.09*Math.PI/180)};
+const AMBER=0xf26a0a, GEO={lat:-12.09,lon:-77.03,k:Math.cos(-12.09*Math.PI/180)};
 const toXZ=(lat,lon)=>[(lon-GEO.lon)*111.32*GEO.k, -(lat-GEO.lat)*110.57];
 
-{ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0xf3f7fa})); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; scene.add(floor); }
-const grid=new THREE.GridHelper(160,160,0x8fa9be,0xcbd8e3); grid.material.transparent=true; grid.material.opacity=.75; scene.add(grid);
-for(const r of [5,10,20,30,40]){ const m=new THREE.Mesh(new THREE.RingGeometry(r-.03,r+.03,160),new THREE.MeshBasicMaterial({color:0x4f86ad,transparent:true,opacity:.4,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=.01; scene.add(m); }
+{ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x1c2a38})); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; scene.add(floor); }
+const grid=new THREE.GridHelper(160,160,0x4a6178,0x2b3d4f); grid.material.transparent=true; grid.material.opacity=.6; scene.add(grid);
+for(const r of [5,10,20,30,40]){ const m=new THREE.Mesh(new THREE.RingGeometry(r-.03,r+.03,160),new THREE.MeshBasicMaterial({color:0x7f9bb3,transparent:true,opacity:.35,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=.01; scene.add(m); }
 function textSprite(txt,color){
   const c=document.createElement("canvas"); c.width=512; c.height=96; const x=c.getContext("2d");
-  x.font="600 44px 'Chakra Petch', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
-  x.lineWidth=7; x.strokeStyle="rgba(255,255,255,.9)"; x.strokeText(txt.toUpperCase(),256,48); x.fillStyle=color; x.fillText(txt.toUpperCase(),256,48);
+  x.font="700 42px Inter, 'Segoe UI', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+  x.lineWidth=9; x.lineJoin="round"; x.strokeStyle="rgba(15,24,33,.95)"; x.strokeText(txt.toUpperCase(),256,48); x.fillStyle=color; x.fillText(txt.toUpperCase(),256,48);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,opacity:.9}));
   s.scale.set(4.4,.82,1); return s; }
-{ const n=textSprite("N ↑","#44627b"); n.position.set(0,.4,-44); scene.add(n); }
+{ const n=textSprite("N ↑","#b4c3d1"); n.position.set(0,.4,-44); scene.add(n); }
 
 let cols=[], labels=[];
 const boxG=new THREE.BoxGeometry(.24,1,.24); boxG.translate(0,.5,0);
@@ -321,9 +321,9 @@ function buildWorld(){
   P.forEach((p,i)=>{ const m=new THREE.Mesh(boxG,new THREE.MeshLambertMaterial({color:0x2f8fc4,transparent:true,opacity:.92}));
     m.position.set(p.x,0,p.z); m.scale.y=.01; m.userData={i,h:.01,op:.92}; world.add(m); cols.push(m); });
   const byD=new Map(); P.forEach(p=>{ let a=byD.get(p.di); if(!a) byD.set(p.di,a=[]); a.push(p); });
-  byD.forEach((a,d)=>{ const s=textSprite(d,"#0f2a43"); s.position.set(median(a.map(p=>p.x)),1,median(a.map(p=>p.z))); s.userData={d}; world.add(s); labels.push(s); });
+  byD.forEach((a,d)=>{ const s=textSprite(d,"#ffffff"); s.position.set(median(a.map(p=>p.x)),1,median(a.map(p=>p.z))); s.userData={d,np:a.length}; world.add(s); labels.push(s); });
 }
-const C0=new THREE.Color(0xbfe3f2), C1=new THREE.Color(0x2f8fc4), C2=new THREE.Color(0x0b2f5e), CN=new THREE.Color(0xb4c0cb), CA=new THREE.Color(AMBER);
+const C0=new THREE.Color(0x4f6a82), C1=new THREE.Color(0xa3b8c9), C2=new THREE.Color(0xffffff), CN=new THREE.Color(0x33455a), CA=new THREE.Color(AMBER);
 let pmLo=0, pmHi=1;
 function ramp(v){ const t=Math.max(0,Math.min(1,(v-pmLo)/(pmHi-pmLo||1))); return t<.5 ? C0.clone().lerp(C1,t*2) : C1.clone().lerp(C2,(t-.5)*2); }
 function updateWorld(){
@@ -352,7 +352,7 @@ const orb=new THREE.Group(); scene.add(orb);
   orb.core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),new THREE.MeshBasicMaterial({color:0xff8a1c,wireframe:true})); orb.add(orb.core);
   orb.heart=new THREE.Mesh(new THREE.SphereGeometry(.3,20,14),new THREE.MeshBasicMaterial({color:0xffb347})); orb.add(orb.heart);
   orb.cloud=mk(1500,.8,1.0,.07,0xe8730c,.9);
-  orb.rings=[1.3,1.52,1.75].map((r,i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,.02,6,120),new THREE.MeshBasicMaterial({color:i===1?0x0f2a43:AMBER})); m.rotation.x=1.1+i*.75; m.rotation.y=i*.6; orb.add(m); return m; });
+  orb.rings=[1.3,1.52,1.75].map((r,i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,.02,6,120),new THREE.MeshBasicMaterial({color:i===1?0xe6eef5:AMBER})); m.rotation.x=1.1+i*.75; m.rotation.y=i*.6; orb.add(m); return m; });
   orb.position.set(0,8,0); orb.goal=new THREE.Vector3(0,8,0); orb.busy=0; orb.talk=0; }
 const beams=[];
 for(let i=0;i<8;i++){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));
@@ -408,8 +408,8 @@ function tick(now){
   camera.position.set(cam.tx+cam.r*Math.sin(cam.ph)*Math.sin(cam.th), cam.r*Math.cos(cam.ph), cam.tz+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.tx,1.5,cam.tz);
   for(const m of cols){ m.scale.y+=(m.userData.h-m.scale.y)*k; m.material.opacity+=(m.userData.op-m.material.opacity)*k; }
-  const ls=Math.max(.7,Math.min(1.45,cam.r/14));
-  for(const s of labels){ s.position.y+=((s.userData.y||1)-s.position.y)*k; s.scale.set(4.4*ls,.82*ls,1); }
+  const ls=Math.max(.8,Math.min(1.7,cam.r/13)), far=cam.r>30, mid2=cam.r>17;
+  for(const s of labels){ s.position.y+=((s.userData.y||1)-s.position.y)*k; s.scale.set(4.4*ls,.82*ls,1); s.visible=!(far&&s.userData.np<25) && !(mid2&&s.userData.np<8); }
   orb.busy=Math.max(0,orb.busy-dt); orb.talk=Math.max(0,orb.talk-dt);
   const spin=orb.busy>0?4.5:.7, os=Math.max(.75,Math.min(3,cam.r/22));
   orb.position.lerp(orb.goal,reduce?1:1-Math.pow(.02,dt)); if(!reduce) orb.position.y+=Math.sin(T*1.4)*.004;
@@ -467,7 +467,7 @@ function render(){
     D.appendChild(row((k===4?"4+":k)+" dorm.",Math.round(sh*100)+"% · "+fmtS(median(b.pm)),sh,state.f.dorms===k,()=>{ state.f.dorms = state.f.dorms===k?null:k; render(); },fmtN(b.n)+" ventas · "+fmtN(b.st)+" en stock")); });
   renderDos(); renderChips();
 }
-const EXAMPLES=["Alertas","Inmobiliarias","Proyectos de Abril en Jesús María","Competencia de Dorué Etapa 2","-12.0931, -77.0465","Compara Lince vs Jesús María","El proyecto más alto","El más caro en Miraflores","Últimos 6 meses","Vista general"];
+const EXAMPLES=["Alertas","Distritos","Inmobiliarias","Proyectos de Abril en Jesús María","Competencia de Dorué Etapa 2","-12.0931, -77.0465","Compara Lince vs Jesús María","El proyecto más alto","El más caro en Miraflores","Últimos 6 meses","Vista general"];
 function renderChips(){ const C=$("chips"); C.innerHTML=""; const f=state.f;
   const add=(t,cls,fn)=>{ const b=el("button","chip "+cls,t); b.type="button"; b.addEventListener("click",fn); C.appendChild(b); };
   if(state.pt) add("× punto "+state.pt.r+" km","f",()=>{ clearPt(); if(state.view==="zone") state.view=null; render(); focusFilter(); });
@@ -518,7 +518,25 @@ function renderDos(){
       return [nm,o.dorm,o.area.toFixed(0)+" m²",fmtS(o.pm),fmtS(o.med),dv]; })));
     D.appendChild(el("div","note","Fuera de rango: venta de "+mesT+" con un cierre por m² 25% o más por encima o por debajo de la mediana de su propio proyecto en los 11 meses previos (con al menos 5 ventas)."+(ALERT.out.length>40?" Se muestran las 40 más alejadas.":"")+" Proyecto nuevo: figura en este corte y no en el anterior."));
     return; }
-  if(state.view==="cands" && state.candKind==="inm"){
+  if(state.view==="cands" && state.candKind==="dist"){
+    head(D,"Distritos",state.cands.length+" distritos por ventas de los últimos 12 meses · toca uno o dime el número");
+    state.cands.forEach((k,ix)=>{ const o=DIST.find(x=>x.k===k), c=el("button","card"); c.type="button";
+      c.append(el("span","ix",String(ix+1)),el("span","nm",k),el("span","rt",fmtN(o.n12)+" ventas"),
+        el("span","sb",o.ids.length+" proyectos · "+o.inm.size+" inmobiliarias · "+fmtN(o.stock)+" en stock"+(o.pm?" · "+fmtS(o.pm)+"/m²":"")));
+      c.addEventListener("click",()=>say(openDist(k))); D.appendChild(c); });
+  }
+  else if(state.view==="dist" && state.distSel){ const o=DIST.find(x=>x.k===state.distSel);
+    head(D,"Distrito"); D.append(el("h3",null,o.k), el("div","who2","Puesto "+(DIST.indexOf(o)+1)+" de "+DIST.length+" por ventas de los últimos 12 meses"));
+    bigRow(D,[["proyectos",o.ids.length],["con stock",o.ids.filter(i=>P[i].stock>0).length],["inmobiliarias",o.inm.size],["en stock",fmtN(o.stock)]]);
+    bigRow(D,[["ventas 12 m",fmtN(o.n12)],["und/mes x proy.",fmt1(o.vel)],["S/ m² cierre",fmtS(o.pm)],["más alto",o.ps+" pisos"]]);
+    D.appendChild(el("div","sec","Quién construye aquí · toca una inmobiliaria"));
+    const byI=new Map(); o.ids.forEach(i=>{ const p=P[i]; let g=byI.get(p.e); if(!g) byI.set(p.e,g={np:0,st:0,n12:0,pm:[]}); g.np++; g.st+=p.stock; g.n12+=p.n12; if(p.pm12) g.pm.push(p.pm12); });
+    D.appendChild(table(["Inmobiliaria","Proyectos","Stock","Ventas 12 m","Cierre m²"],[...byI].sort((a,b)=>b[1].n12-a[1].n12||b[1].np-a[1].np).slice(0,15).map(([e,g])=>{ const l=el("button","lnk",title(e)); l.title=title(e); l.addEventListener("click",()=>say(openInm(e,o.k))); return [l,g.np,fmtN(g.st),fmtN(g.n12),fmtS(median(g.pm))]; })));
+    D.appendChild(el("div","sec","Proyectos del distrito · "+state.cands.length+(o.ids.length>state.cands.length?" de "+o.ids.length:"")+" · toca uno o dime el número"));
+    state.cands.forEach((i,k)=>D.appendChild(projCard(i,k)));
+    D.appendChild(el("div","note","Solo proyectos con stock o con ventas desde ene-2025. Velocidad: promedio por proyecto con stock, últimos 6 meses."));
+  }
+  else if(state.view==="cands" && state.candKind==="inm"){
     head(D,"Inmobiliarias","Las "+state.cands.length+" principales por ventas de los últimos 12 meses · toca una o dime el número");
     state.cands.forEach((k,ix)=>{ const o=INM.find(x=>x.k===k), c=el("button","card"); c.type="button";
       c.append(el("span","ix",String(ix+1)),el("span","nm",title(k)),el("span","rt",fmtN(o.n12)+" ventas"),
@@ -535,8 +553,8 @@ function renderDos(){
     bigRow(D,[["ventas 12 m",fmtN(o.n12)],["und/mes · 6 m",fmt1(o.n6/6)],["S/ m² cierre",fmtS(o.pm)],["ticket",fmtK(o.tk)]]);
     D.appendChild(el("div","sec","Dónde está"));
     const byD=new Map(); o.ids.forEach(i=>{ const p=P[i]; let g=byD.get(p.di); if(!g) byD.set(p.di,g={np:0,st:0,n12:0,pm:[]}); g.np++; g.st+=p.stock; g.n12+=p.n12; if(p.pm12) g.pm.push(p.pm12); });
-    D.appendChild(table(["Distrito","Proyectos","Stock","Ventas 12 m","Cierre m²"],[...byD].sort((a,b)=>b[1].np-a[1].np).map(([d,g])=>[d,g.np,fmtN(g.st),fmtN(g.n12),fmtS(median(g.pm))])));
-    D.appendChild(el("div","sec","Sus proyectos · toca uno o dime el número"));
+    D.appendChild(table(["Distrito","Proyectos","Stock","Ventas 12 m","Cierre m²"],[...byD].sort((a,b)=>b[1].np-a[1].np).map(([d,g])=>{ const l=el("button","lnk",(state.inmDist===d?"✓ ":"")+d); l.title="Ver solo sus proyectos en "+d; l.addEventListener("click",()=>say(openInm(o.k,state.inmDist===d?null:d))); return [l,g.np,fmtN(g.st),fmtN(g.n12),fmtS(median(g.pm))]; })));
+    D.appendChild(el("div","sec",(state.inmDist?"Sus proyectos en "+state.inmDist:"Sus proyectos")+" · toca uno o dime el número"));
     state.cands.forEach((i,k)=>D.appendChild(projCard(i,k)));
     D.appendChild(el("div","note","Solo proyectos con stock o con ventas desde ene-2025. Cierre m² por distrito: mediana de las medianas de cada proyecto."));
   }
@@ -600,7 +618,17 @@ function showCands(ids,ttl){ go("cands"); state.back=[]; state.cands=ids.slice(0
   return "Tengo "+ids.length+" proyectos de "+ttl+": "+top+(ids.length>6?"; y "+(ids.length-6)+" más en la lista":"")+". ¿Cuál abro?"; }
 function showInms(){ clearPt(); state.f.inm=null; state.f.dist=null; go("cands"); state.back=[]; state.cands=INM.slice(0,50).map(o=>o.k); state.candKind="inm"; state.hl=null; state.sel=null; render(); focusFilter();
   return "Estas son las 50 inmobiliarias con más ventas en los últimos 12 meses. Las cinco primeras: "+INM.slice(0,5).map((o,i)=>(i+1)+") "+title(o.k)+", "+fmtN(o.n12)).join("; ")+". Dime el nombre o el número y te muestro sus proyectos."; }
-function openInm(k){ const o=INM.find(x=>x.k===k); if(!o) return "No encuentro esa inmobiliaria."; clearPt(); state.f.dist=null; state.f.inm=k; go("inm"); state.inmSel=k; state.sel=null;
+let DIST=[];
+function buildDist(){ const m=new Map(); P.forEach((p,i)=>{ let o=m.get(p.di); if(!o) m.set(p.di,o={k:p.di,ids:[],inm:new Set(),stock:0,n12:0,pmA:[],vs:0,vn:0,ps:0}); o.ids.push(i); o.inm.add(p.e); o.stock+=p.stock; o.n12+=p.n12; if(p.pm12) o.pmA.push(p.pm12); if(p.stock>0){ o.vs+=p.n6/6; o.vn++; } if(p.ps>o.ps) o.ps=p.ps; });
+  DIST=[...m.values()]; DIST.forEach(o=>{ o.pm=median(o.pmA); o.vel=o.vn?o.vs/o.vn:0; }); DIST.sort((a,b)=>b.n12-a.n12); }
+function showDists(){ clearPt(); state.f.inm=null; state.f.dist=null; state.inmDist=null; go("cands"); state.back=[]; state.cands=DIST.map(o=>o.k); state.candKind="dist"; state.hl=null; state.sel=null; render(); focusFilter();
+  return "Estos son los "+DIST.length+" distritos, ordenados por ventas de los últimos 12 meses. Los cinco primeros: "+DIST.slice(0,5).map((o,i)=>(i+1)+") "+o.k+", "+fmtN(o.n12)).join("; ")+". Dime el nombre o el número y te muestro sus proyectos e inmobiliarias."; }
+function openDist(k){ const o=DIST.find(x=>x.k===k); if(!o) return "No encuentro ese distrito."; clearPt(); state.f.inm=null; state.inmDist=null; state.f.dist=new Set([k]); go("dist"); state.distSel=k; state.sel=null;
+  state.cands=o.ids.slice().sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n12-P[a].n12).slice(0,60); state.candKind="proj"; state.hl=null; render(); focusFilter();
+  return o.k+": "+o.ids.length+" proyectos de "+o.inm.size+" inmobiliarias. "+fmtN(o.stock)+" unidades en stock, "+fmtN(o.n12)+" ventas en los últimos 12 meses"+(o.pm?", cierre mediano de "+fmtS(o.pm)+" por m²":"")+" y "+fmt1(o.vel)+" unidades al mes por proyecto. El edificio más alto tiene "+o.ps+" pisos. Dime cuál proyecto abro o toca una inmobiliaria."; }
+function openInm(k,d){ const o=INM.find(x=>x.k===k); if(!o) return "No encuentro esa inmobiliaria."; clearPt(); state.f.dist=null; state.f.inm=k; go("inm"); state.inmSel=k; state.sel=null; state.inmDist=d&&o.dist.has(d)?d:null;
+  if(state.inmDist){ state.cands=o.ids.filter(i=>P[i].di===d).sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n12-P[a].n12); state.candKind="proj"; state.hl=new Set(state.cands); state.f.dist=new Set([d]); render(); focusFilter();
+    return title(k)+" tiene "+state.cands.length+(state.cands.length===1?" proyecto":" proyectos")+" en "+d+": "+state.cands.slice(0,6).map((i,n)=>(n+1)+") "+P[i].n).join("; ")+". Dime cuál abro."; }
   state.cands=o.ids.slice().sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n12-P[a].n12); state.candKind="proj"; state.hl=new Set(o.ids); render(); focusFilter();
   const ds=[...o.dist].sort((a,b)=>b[1]-a[1]);
   return title(k)+" tiene "+o.ids.length+" proyectos en "+ds.length+(ds.length===1?" distrito":" distritos")+": "+ds.slice(0,5).map(d=>d[0]+" ("+d[1]+")").join(", ")+(ds.length>5?" y otros":"")+". "+fmtN(o.stock)+" unidades en stock, "+fmtN(o.n12)+" ventas en los últimos 12 meses"+(o.pm?" y un cierre mediano de "+fmtS(o.pm)+" por m²":"")+". Dime cuál proyecto abro."; }
@@ -656,8 +684,8 @@ function rules(text){
   if(/\b(vista general|reinicia|reset|limpia|quita (los )?filtros|toda lima|todo lima|todo el mercado|inicio)\b/.test(t)){ resetAll(); render(); focusFilter();
     return "Vista general al corte de "+corte+". En los últimos 12 meses: "+fmtN(A.all.n)+" ventas en "+fmtN(A.proj.size)+" proyectos, cierre mediano de "+fmtS(median(A.all.pm))+" por m² y "+fmtN(A.all.st)+" unidades en stock."; }
   if(/\b(alertas?|novedades|proyectos nuevos|nuevos proyectos|competidores nuevos|nuevos competidores|outliers?|fuera de rango|atipicas?)\b/.test(t)) return showAlerts();
-  if(state.cands && (state.view==="cands"||state.view==="inm")){ const m=t.match(/^(?:el |la |numero |opcion |abre |abreme |muestrame |ver |dame )*(?:el |la |numero )?(\d{1,2}|[a-z]+)$/); const n=m ? (+m[1]||ORD[m[1]]) : 0;
-    if(n>=1 && n<=state.cands.length){ const c=state.cands[n-1]; if(state.candKind==="inm"&&state.view==="cands") return openInm(c); select(c,false); return projLine(P[c]); } }
+  if(state.cands && (state.view==="cands"||state.view==="inm"||state.view==="dist")){ const m=t.match(/^(?:el |la |numero |opcion |abre |abreme |muestrame |ver |dame )*(?:el |la |numero )?(\d{1,2}|[a-z]+)$/); const n=m ? (+m[1]||ORD[m[1]]) : 0;
+    if(n>=1 && n<=state.cands.length){ const c=state.cands[n-1]; if(state.candKind==="inm"&&state.view==="cands") return openInm(c); if(state.candKind==="dist"&&state.view==="cands") return openDist(c); select(c,false); return projLine(P[c]); } }
   const cm=text.replace(/,(?=\d{3,})/g,".").match(/(-?\d{1,2}\.\d{3,})[\s,;]+(-?\d{1,2}\.\d{3,})/);
   const rm=t.match(/\b(\d+(?: \d+)?) ?(km|kilometros?|metros|m)\b/); let rad=null; if(rm){ const v=parseFloat(rm[1].replace(" ",".")); rad=/^k/.test(rm[2])?v:v/1000; rad=Math.max(.2,Math.min(5,rad)); }
   if(cm){ let la=+cm[1], lo=+cm[2]; if(Math.abs(la)>Math.abs(lo)){ const x=la; la=lo; lo=x; } if(la>0) la=-la; if(lo>0) lo=-lo;
@@ -672,6 +700,7 @@ function rules(text){
     if(qs.length>1 && qs.length<=40) return showCands(qs,"esa búsqueda").replace("¿Cuál abro?","Abre uno y pídeme su competencia.");
     return "Dime de qué proyecto o punto. Puedes darme el nombre del proyecto, una coordenada como -12.0931, -77.0465, o hacer doble clic en el mapa."; }
   if(state.pt && rad && t.split(" ").length<=5) return zone(state.pt.x,state.pt.z,rad,state.pt.self,state.pt.label);
+  if(/^(?:los |las |lista de |ver |muestrame |dame |abre )*(?:los )?distritos$/.test(t)) return showDists();
   if(!ins.length && /\b(inmobiliarias|desarrolladoras)\b/.test(t) && !/\b(top \d|por|ranking)\b/.test(t.replace("top 50",""))) return showInms();
   if(/\b(6 meses|seis meses|semestre|l6m)\b/.test(t)){ setPer("6"); did=true; } else if(/\b(12 meses|doce meses|ultimo ano|l12m)\b/.test(t)){ setPer("12"); did=true; }
   else if(/\b(todo el periodo|desde 2025|historico|toda la base)\b/.test(t)){ setPer("all"); did=true; } else if(/\b2025\b/.test(t)){ setPer("2025"); did=true; } else if(/\b2026\b/.test(t)){ setPer("2026"); did=true; }
@@ -775,6 +804,7 @@ $("segPer").addEventListener("click",e=>{ const b=e.target.closest("button"); if
 $("btnAl").addEventListener("click",()=>{ if(P.length) say(showAlerts()); });
 $("btnDatos").addEventListener("click",()=>{ state.sheet=!state.sheet; renderDos(); });
 $("sheetX").addEventListener("click",()=>{ if(state.view) closeDos(); else { state.sheet=false; renderDos(); } });
+$("btnDist").addEventListener("click",()=>{ if(P.length) say(showDists()); });
 $("btnInm").addEventListener("click",()=>{ if(P.length) say(showInms()); });
 $("btnVoz").addEventListener("click",()=>{ voice=!voice; $("btnVoz").setAttribute("aria-pressed",String(voice)); if(voice) say("Voz activada. Soy Atlas."); else { if(tts) tts.stop(); else try{ speechSynthesis.cancel(); }catch(e){} } });
 $("selVoz").addEventListener("change",e=>{ voz=e.target.value; try{ localStorage.setItem("atlas-voz",voz); }catch(err){} voice=true; $("btnVoz").setAttribute("aria-pressed","true"); say("Soy Atlas. Así sueno con esta voz."); });
@@ -798,7 +828,7 @@ fetch("base.json").then(r=>r.json()).then(rows=>{
     p.pm12=median(pm); p.tk12=median(tk); });
   corte=MESL[M%12]+" "+(2025+Math.floor(M/12)); setPer("12");
   const st=$("status"); st.textContent="Actualizado a "+corte; st.appendChild(el("small",null,fmtN(P.length)+" proyectos · ventas desde ene-2025 · mercado: CODIP · Desarrolladora: Evolta"));
-  buildWorld(); buildIndex(); buildAlerts(); render(); focusFilter();
+  buildWorld(); buildIndex(); buildDist(); buildAlerts(); render(); focusFilter();
   say("Hola, soy Atlas. Tengo el CODIP actualizado a "+corte+": "+fmtN(P.length)+" proyectos, "+fmtN(A.all.n)+" ventas en los últimos 12 meses y "+fmtN(A.all.st)+" unidades en stock. Hay "+ALERT.nw.length+" proyectos nuevos este mes; toca Alertas para verlos. Pídeme un proyecto, una inmobiliaria o dame una coordenada.");
 }).catch(()=>{ $("status").textContent="No pude abrir la base"; $("say").textContent="No pude abrir la base del CODIP. Vuelve a cargar la página."; });
 })();
