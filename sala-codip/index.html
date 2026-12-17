@@ -384,7 +384,7 @@ function applySky(){ const h=limaHour(), k = SKY.mode!=="auto" ? SKY.mode : (h>=
   const dm=skyParts.dome.material; if(dm.map) dm.map.dispose(); dm.map=new THREE.CanvasTexture(c); dm.needsUpdate=true;
   scene.fog.color.setHex(S.fog); scene.fog.density=S.fd; renderer.setClearColor(S.fog,1); skyParts.floor.map=skyParts.ground; skyParts.floor.color.setHex(S.floor); skyParts.floor.needsUpdate=true; skyParts.sea.color.setHex(S.sea); grid.material.opacity=S.grid;
   ambL.color.setHex(S.amb[0]); ambL.intensity=S.amb[1]; sunL.color.setHex(S.sun[0]); sunL.intensity=S.sun[1]; sunL.position.set(S.dir[0]*100,Math.max(30,S.dir[1]*100+25),S.dir[2]*100);
-  SKY.em=S.em; SKY.dir=S.dir; if(SKY.cs){ SKY.cs.forEach((c,q)=>c.setHex(S.ramp[q])); } const LG=document.querySelector(".legend i"); if(LG) LG.style.background="linear-gradient(90deg,#"+S.ramp.slice(0,3).map(v=>v.toString(16).padStart(6,"0")).join(",#")+")"; skyParts.disc.material.map=k==="noche"?skyParts.moonT:skyParts.sunT; skyParts.disc.material.color.setHex(S.disc[0]); skyParts.disc.scale.set(S.disc[1],S.disc[1],1);
+  SKY.em=S.em; SKY.dir=S.dir; if(typeof orb!=="undefined"&&orb.net) orb.net.children.forEach(c=>{ c.material.blending=k==="dia"?THREE.NormalBlending:THREE.AdditiveBlending; c.material.needsUpdate=true; }); if(SKY.cs){ SKY.cs.forEach((c,q)=>c.setHex(S.ramp[q])); } const LG=document.querySelector(".legend i"); if(LG) LG.style.background="linear-gradient(90deg,#"+S.ramp.slice(0,3).map(v=>v.toString(16).padStart(6,"0")).join(",#")+")"; skyParts.disc.material.map=k==="noche"?skyParts.moonT:skyParts.sunT; skyParts.disc.material.color.setHex(S.disc[0]); skyParts.disc.scale.set(S.disc[1],S.disc[1],1);
   skyParts.clouds.forEach(m=>{ m.material.color.setHex(S.cloud[0]); m.material.opacity=S.cloud[1]; });
   document.body.dataset.sky=k; const B=document.getElementById("btnSky"); if(B) B.textContent="Cielo: "+(SKY.mode==="auto"?"auto · ":"")+S.lb;
   if(typeof cols!=="undefined" && cols.length && typeof render==="function") render(); }
@@ -441,12 +441,11 @@ const orb=new THREE.Group(); scene.add(orb);
     const eg=new THREE.BufferGeometry(); eg.setAttribute("position",new THREE.Float32BufferAttribute(ed.flatMap(i=>pts[i]),3)); eg.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(ed.length*3),3));
     const net=new THREE.Group(); net.add(new THREE.Points(ng,new THREE.PointsMaterial({size:.13,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
     net.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));
-    { const bk=new THREE.Mesh(new THREE.SphereGeometry(1.24,24,16),new THREE.MeshBasicMaterial({color:0x0d141d,transparent:true,opacity:.7,depthWrite:false})); bk.renderOrder=1; orb.add(bk); net.children.forEach(c=>{ c.renderOrder=2; }); }
     orb.add(net); orb.net=net; orb.alert=0; const lv=new Float32Array(N);
     orb.think=(T,dt)=>{ orb.alert=Math.max(0,orb.alert-dt); const nc=ng.attributes.color.array, ec=eg.attributes.color.array, talk=orb.talk>0, work=orb.busy>0, red=orb.alert>0?.5+.5*Math.sin(T*9):0;
       const cr=1, cg=.47*(1-red)+.1*red, cb=.08*(1-red)+.08*red;
-      for(let i=0;i<N;i++){ let v=.42+.14*Math.sin(T*1.3+i*1.7); if(work) v+=.75*Math.pow(Math.max(0,Math.sin(T*9+rad[i]*5.5)),4); else if(talk) v+=.75*Math.pow(Math.max(0,Math.sin(T*8-rad[i]*5.5)),4); lv[i]=v; nc[i*3]=cr*v; nc[i*3+1]=cg*v; nc[i*3+2]=cb*v; }
-      for(let k=0;k<ed.length;k++){ const v=lv[ed[k]]*.55; ec[k*3]=cr*v; ec[k*3+1]=cg*v; ec[k*3+2]=cb*v; }
+      for(let i=0;i<N;i++){ let v=.42+.14*Math.sin(T*1.3+i*1.7); if(work) v+=.75*Math.pow(Math.max(0,Math.sin(T*9+rad[i]*5.5)),4); else if(talk) v+=.75*Math.pow(Math.max(0,Math.sin(T*8-rad[i]*5.5)),4); if(SKY.now==="dia") v=Math.min(1.15,.72+v*.45); lv[i]=v; nc[i*3]=cr*v; nc[i*3+1]=cg*v; nc[i*3+2]=cb*v; }
+      for(let k=0;k<ed.length;k++){ const v=lv[ed[k]]*(SKY.now==="dia"?.95:.55); ec[k*3]=cr*v; ec[k*3+1]=cg*v; ec[k*3+2]=cb*v; }
       ng.attributes.color.needsUpdate=true; eg.attributes.color.needsUpdate=true;
       net.rotation.y+=dt*(work?1.6:.28); net.rotation.x=Math.sin(T*.25)*.18; net.scale.setScalar(1+(talk?Math.sin(T*8)*.04:0)); }; }
   orb.position.set(0,8,0); orb.goal=new THREE.Vector3(0,8,0); orb.busy=0; orb.talk=0; }
