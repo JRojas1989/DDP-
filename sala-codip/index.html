@@ -201,9 +201,9 @@ td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150
     <button class="btn mob" id="btnDatos" aria-pressed="false">Datos</button>
     <button class="btn" id="btnSky" title="Cambia entre la hora real de Lima, día, atardecer y noche">Cielo</button>
     <button class="btn" id="btnFull" aria-pressed="false" title="Ver en pantalla completa">Pantalla completa</button>
-    <button class="btn" id="btnVoz" aria-pressed="false" title="Que Atlas responda en voz alta">Voz</button>
+    <button class="btn" id="btnVoz" hidden aria-pressed="false" title="Que Atlas responda en voz alta">Voz</button>
     <select class="btn" id="selFont" aria-label="Tipo de letra" title="Elige el tipo de letra"><option value="Sora">Letra 1</option><option value="Manrope">Letra 2</option><option value="Exo 2">Letra 3</option><option value="Inter">Letra 4</option><option value="Georgia">Letra 5</option></select>
-    <select class="btn" id="selVoz" aria-label="Tipo de voz de Atlas" title="Elige la voz de Atlas"></select>
+    <select class="btn" id="selVoz" hidden aria-label="Tipo de voz de Atlas" title="Elige la voz de Atlas"></select>
     <div id="strip"></div>
   </div>
 
@@ -939,8 +939,7 @@ $("btnMic").addEventListener("click",()=>{ if(!dict) return; const on=$("btnMic"
   if(on) dict.stop().catch(()=>{}); else dict.start({language:"es"}).catch(err=>{ if(err&&err.code==="not_granted") $("btnMic").hidden=true; }); });
 (()=>{ const c=window.claude; if(!c||!c.use) return;
   c.use("sample").then(s=>{ sample=s; });
-  c.use("tts").then(t=>{ tts=t; });
-  c.use("dictation").then(d=>{ if(!d) return; dict=d; $("btnMic").hidden=false;
+  if(0) c.use("dictation").then(d=>{ if(!d) return; dict=d; $("btnMic").hidden=false;
     d.onPartial(({text})=>{ $("q").value=text; }); d.onFinal(({text})=>{ $("q").value=""; run(text); });
     d.onState(({state:s})=>{ const on=s==="listening"||s==="starting"; $("btnMic").setAttribute("aria-pressed",String(on)); $("btnMic").textContent=on?"Escuchando…":"Hablar"; }); });
 })();
