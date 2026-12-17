@@ -1,15 +1,15 @@
-<title>Sala CODIP</title>
+<title>Atlas CODIP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one-screen room. A 3D map of Lima fills the view; glass panels float at the left and right edges, the command dock sits at the bottom. */
+/* Layout: one-screen room in daylight. A 3D model of Lima fills the view, each project a building as tall as its floors; white glass panels float at the left and right edges, the command dock sits at the bottom. Atlas and everything it touches is orange; market data is blue. */
 :root{
-  color-scheme: dark;
-  --bg:#050d1a; --bg2:#0a1a30;
-  --glass:rgba(10,32,58,.62); --line:rgba(110,220,255,.28); --line-strong:rgba(110,220,255,.6);
-  --ink:#e6f7ff; --ink2:#9cc4d8; --ink3:#6690a6;
-  --holo:#5fe3ff; --holo-dim:#2a7fb0; --mark:#49c8ee; --track:rgba(110,220,255,.1);
-  --amber:#ffb84a;
+  color-scheme: light;
+  --bg:#e9eff4;
+  --glass:rgba(255,255,255,.82); --line:rgba(28,74,112,.22); --line-strong:rgba(28,74,112,.5);
+  --ink:#0f2a43; --ink2:#44627b; --ink3:#7890a3;
+  --blue:#1f6fa8; --mark:#2f8fc4; --mark-dim:#a9c6d9; --track:rgba(28,74,112,.1);
+  --amber:#e8730c; --amber-soft:rgba(232,115,12,.1); --amber-line:rgba(232,115,12,.55);
   --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -20,39 +20,37 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
 #scene.drag{cursor:grabbing}
 .hud{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:10px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
-.hud > *{min-width:0}
-.hud button,.hud input,.hud .panel,.hud .dock,.hud .top > *{pointer-events:auto}
-
-/* top bar */
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.brand{font-weight:600;font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.hud button,.hud input,.hud select,.hud .panel,.hud .dock,.hud .top > *{pointer-events:auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.brand{font-weight:600;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.brand em{font-style:normal;color:var(--amber)}
 .brand small{display:block;font:400 11px var(--mono);letter-spacing:.04em;color:var(--ink2);text-transform:none}
-.status{font:400 11px var(--mono);color:var(--amber);border:1px solid rgba(255,184,74,.45);padding:3px 8px;border-radius:2px;background:rgba(255,184,74,.07)}
-.status.full{color:var(--holo);border-color:var(--line)}
+.status{font:500 12px var(--display);letter-spacing:.06em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--amber);padding:5px 10px;border-radius:2px}
+.status small{display:block;font:400 10px var(--mono);letter-spacing:0;color:var(--ink2)}
 .spacer{flex:1}
-.btn{font:500 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid var(--line);
+.btn,select.btn{font:500 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid var(--line);
   padding:7px 11px;border-radius:2px;cursor:pointer;backdrop-filter:blur(6px)}
-.btn:hover{border-color:var(--line-strong);color:var(--holo)}
-.btn[aria-pressed="true"]{background:rgba(95,227,255,.18);border-color:var(--holo);color:var(--holo)}
-.btn:focus-visible,input:focus-visible,.row:focus-visible,.chip:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn:hover{border-color:var(--line-strong);color:var(--blue)}
+.btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible,.chip:focus-visible,.seg button:focus-visible,.card:focus-visible,.lnk:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
-/* floating panels */
 .mid{display:flex;justify-content:space-between;gap:12px;min-height:0;perspective:1400px}
-.col{display:flex;flex-direction:column;gap:10px;width:min(292px,30vw);min-height:0;overflow-y:auto;scrollbar-width:thin;pointer-events:none;transition:transform .5s}
+.col{display:flex;flex-direction:column;gap:10px;width:min(292px,30vw);min-height:0;overflow-y:auto;scrollbar-width:thin;pointer-events:none;transition:width .3s}
 .col.left{transform:rotateY(9deg);transform-origin:left center}
 .col.right{transform:rotateY(-9deg);transform-origin:right center}
-.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(7px);padding:10px 12px 12px;position:relative;
+.col.right.wide{width:min(480px,43vw);transform:none !important}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);padding:10px 12px 12px;position:relative;flex:none;box-shadow:0 6px 22px rgba(15,42,67,.08);
   clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
-.panel h2{margin:0 0 8px;font:500 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.panel h2{margin:0 0 8px;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;align-items:center}
 .panel h2 .sub{font:400 10px var(--mono);letter-spacing:0;text-transform:none;color:var(--ink3)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.kpi b{display:block;font:600 22px var(--display);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi b{display:block;font:600 20px var(--display);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
 .kpi span{font:400 10px var(--mono);color:var(--ink2)}
 .kpi.wide{grid-column:1 / -1}
-.kpi.wide b{font-size:30px;color:var(--holo)}
-.seg{display:flex;gap:4px}
-.seg button{font:500 10px var(--display);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid transparent;color:var(--ink3);padding:2px 5px;cursor:pointer;border-radius:2px}
-.seg button[aria-pressed="true"]{color:var(--holo);border-color:var(--line)}
+.kpi.wide b{font-size:30px;color:var(--blue)}
+.seg{display:flex;gap:2px;flex-wrap:wrap}
+.seg button{font:600 10px var(--display);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid transparent;color:var(--ink3);padding:2px 5px;cursor:pointer;border-radius:2px}
+.seg button[aria-pressed="true"]{color:var(--blue);border-color:var(--line-strong)}
 .rows{display:flex;flex-direction:column;gap:5px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
 .row .nm{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -60,74 +58,126 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
 .row .bar{grid-column:1 / -1;height:5px;background:var(--track);border-radius:0 3px 3px 0}
 .row .bar i{display:block;height:100%;background:var(--mark);border-radius:0 3px 3px 0;transition:width .5s}
 .row:hover .bar i,.row.on .bar i{background:var(--amber)}
-.years{display:flex;align-items:flex-end;gap:2px;height:92px;padding-top:14px}
+.years{display:flex;align-items:flex-end;gap:2px;height:86px;padding-top:14px}
 .yr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
-.yr i{display:block;width:100%;max-width:22px;background:var(--mark);border-radius:3px 3px 0 0;transition:height .5s;min-height:1px}
+.yr i{display:block;width:100%;background:var(--mark);border-radius:2px 2px 0 0;min-height:1px}
+.yr.off i{background:var(--mark-dim)}
 .yr:hover i{background:var(--amber)}
-.yr.part i{background:repeating-linear-gradient(135deg,var(--mark) 0 3px,var(--holo-dim) 3px 6px)}
-.yr em{position:absolute;top:-13px;font:400 9px var(--mono);font-style:normal;color:var(--ink2)}
 .yl{display:flex;gap:2px;margin-top:3px}
-.yl span{flex:1;text-align:center;font:400 9px var(--mono);color:var(--ink3)}
-.note{font:400 10px var(--mono);color:var(--ink3);margin-top:6px}
-.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}
-.ficha dt{color:var(--ink3);font:400 10px var(--mono);align-self:center}
-.ficha dd{margin:0;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
-.ficha h3{margin:0 0 6px;font:600 16px var(--display);color:var(--amber);text-wrap:balance}
+.yl span{flex:1;text-align:center;font:400 9px var(--mono);color:var(--ink3);white-space:nowrap;overflow:visible;min-width:0}
+.note{font:400 10px var(--mono);color:var(--ink3);margin-top:6px;line-height:1.45}
 .legend{display:flex;align-items:center;gap:6px;font:400 10px var(--mono);color:var(--ink2)}
-.legend i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#1d5fb0,#5fe3ff,#f2fbff)}
+.legend i{flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,#bfe3f2,#2f8fc4,#0b2f5e)}
 
-/* dock */
-.dock{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:860px;width:100%;margin:0 auto}
+#dos{border-color:var(--amber-line);background:rgba(255,255,255,.93)}
+#dos h2{color:var(--amber)}
+#dos h3{margin:0;font:600 19px var(--display);color:var(--ink);text-wrap:balance}
+#dos .who2{font:400 11px var(--mono);color:var(--ink2);margin:2px 0 10px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.big div b{display:block;font:600 19px var(--display);font-variant-numeric:tabular-nums}
+.big div span{font:400 10px var(--mono);color:var(--ink2)}
+.prog{height:6px;background:var(--track);border-radius:3px;margin:-2px 0 10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--amber)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:400 11px var(--mono);font-variant-numeric:tabular-nums}
+th{font:600 9px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:right;padding:3px 5px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{text-align:right;padding:4px 5px;color:var(--ink);border-bottom:1px solid var(--track);white-space:nowrap}
+th:first-child,td:first-child,th.l{text-align:left}
+.sec{font:600 10px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:12px 0 5px}
+dl.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}
+dl.meta dt{color:var(--ink3);font:400 10px var(--mono);align-self:center}
+dl.meta dd{margin:0;text-align:right}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 9px;align-items:baseline;width:100%;background:none;border:0;border-bottom:1px solid var(--track);padding:7px 2px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.card:hover{background:var(--amber-soft)}
+.card .ix{font:500 12px var(--mono);color:var(--amber);min-width:1.6em}
+.card .nm{font:600 13px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rt{font:400 11px var(--mono);color:var(--ink2);text-align:right}
+.card .sb{grid-column:2 / -1;font:400 10px var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td input{accent-color:var(--amber)}
+.lnk{background:none;border:0;padding:0;color:var(--ink);font:600 12px var(--display);cursor:pointer;text-align:left;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.lnk:hover{color:var(--amber)}
+td small{display:block;font:400 9px var(--mono);color:var(--ink3);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+
+.dockwrap{position:relative}
+.dock{background:rgba(255,255,255,.9);border:1px solid var(--amber-line);backdrop-filter:blur(8px);padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:880px;width:100%;margin:0 auto;box-shadow:0 8px 26px rgba(15,42,67,.1)}
 .say{display:flex;gap:10px;align-items:flex-start;min-height:34px}
-.say .who{font:600 11px var(--display);letter-spacing:.16em;color:var(--holo);padding-top:2px;flex:none}
+.say .who{font:600 11px var(--display);letter-spacing:.16em;color:var(--amber);padding-top:2px;flex:none}
 .say p{margin:0;font-size:14px;line-height:1.4;color:var(--ink);max-height:5.6em;overflow-y:auto;min-width:0}
 .cmd{display:flex;gap:6px}
-.cmd input{flex:1;min-width:0;background:rgba(0,10,22,.6);border:1px solid var(--line);color:var(--ink);font:400 14px var(--mono);padding:9px 10px;border-radius:2px}
+.cmd input{flex:1;min-width:0;background:#fff;border:1px solid var(--line-strong);color:var(--ink);font:400 14px var(--mono);padding:9px 10px;border-radius:2px}
 .cmd input::placeholder{color:var(--ink3)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;font:400 11px var(--mono);color:var(--ink2);background:none;border:1px solid var(--line);padding:3px 8px;border-radius:10px;cursor:pointer}
-.chip:hover{color:var(--holo);border-color:var(--holo)}
-.chip.f{color:var(--amber);border-color:rgba(255,184,74,.5)}
-#tip{position:absolute;z-index:5;pointer-events:none;background:rgba(4,16,30,.94);border:1px solid var(--line-strong);padding:6px 9px;font:400 11px var(--mono);color:var(--ink2);max-width:240px;border-radius:2px}
+.chip:hover{color:var(--blue);border-color:var(--blue)}
+.chip.f{color:var(--amber);border-color:var(--amber-line)}
+#tip{position:absolute;z-index:7;pointer-events:none;background:#fff;border:1px solid var(--line-strong);padding:6px 9px;font:400 11px var(--mono);color:var(--ink2);max-width:250px;border-radius:2px;box-shadow:0 4px 14px rgba(15,42,67,.15)}
 #tip b{display:block;font:600 13px var(--display);color:var(--ink)}
-#drop{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(5,13,26,.8);border:2px dashed var(--holo);font:600 22px var(--display);letter-spacing:.1em;color:var(--holo);pointer-events:none}
-.hint{position:absolute;left:50%;transform:translateX(-50%);font:400 10px var(--mono);color:var(--ink3);bottom:100%;margin-bottom:6px;white-space:nowrap}
-.dockwrap{position:relative}
+.hint{position:absolute;left:50%;transform:translateX(-50%);font:400 10px var(--mono);color:var(--ink2);bottom:100%;margin-bottom:6px;white-space:nowrap}
+.mob,.sheetbar,#strip{display:none}
+.btn.alert{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.tag{font:600 9px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-line);padding:0 4px;border-radius:2px;white-space:nowrap}
+.pos{color:var(--amber)} .neg{color:var(--blue)}
+/* phone: the map takes the screen; figures ride in a strip, panels and sheets slide up from the bottom */
 @media (max-width:760px){
-  .mid{flex-direction:row;justify-content:flex-start;overflow-x:auto;align-items:flex-start;perspective:none;pointer-events:auto;scrollbar-width:none}
-  .col{flex-direction:row;width:auto;overflow:visible;flex:none}
+  .mob{display:inline-block}
+  .hud{gap:6px;padding-block:8px}
+  .top{gap:6px}
+  .brand{font-size:17px;flex:1}
+  .brand small,.spacer,#selVoz,.hint{display:none}
+  .status{order:5;flex:1 1 100%;font-size:11px;padding:4px 8px}
+  .status small{display:inline;margin-left:6px}
+  .btn{padding:6px 8px;font-size:11px}
+  #strip{display:flex;order:6;flex:1 1 100%;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #strip div{flex:none;background:var(--glass);border:1px solid var(--line);padding:4px 9px;border-radius:2px}
+  #strip b{display:block;font:600 15px var(--display);font-variant-numeric:tabular-nums}
+  #strip span{font:400 9px var(--mono);color:var(--ink2)}
+  .mid{display:none}
+  .mid.open{display:flex;flex-direction:column;justify-content:flex-start;position:fixed;z-index:6;left:0;right:0;bottom:0;max-height:74%;overflow-y:auto;perspective:none;pointer-events:auto;gap:10px;
+    background:rgba(240,245,249,.98);border-top:2px solid var(--amber);box-shadow:0 -10px 30px rgba(15,42,67,.18);
+    padding:0 max(12px, env(safe-area-inset-left, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-right, 0px))}
+  .mid.open.full{top:env(safe-area-inset-top, 0px);max-height:none}
+  .mid.full .col.left{display:none}
+  .sheetbar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:rgba(240,245,249,.98);padding:8px 0 6px;font:600 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+  .col,.col.right.wide{flex-direction:column;width:auto;overflow:visible;flex:none;pointer-events:auto}
   .col.left,.col.right{transform:none !important}
-  .panel{width:236px;flex:none;backdrop-filter:none;background:rgba(8,26,48,.9)}
-  .kpi.wide b{font-size:24px}.kpi b{font-size:18px}
-  .mid{max-height:34vh}
-  .brand{font-size:16px}
-  .hint{display:none}
+  .panel{width:auto;backdrop-filter:none;background:#fff;clip-path:none;box-shadow:none}
+  .big{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dock{padding:8px 10px;gap:6px}
+  .dockwrap{grid-row:3}
+  .say p{font-size:13px;max-height:4.2em}
+  .cmd input{font-size:16px;padding:8px}
 }
-@media (prefers-reduced-motion:reduce){.row .bar i,.yr i,.col{transition:none}}
+@media (prefers-reduced-motion:reduce){.row .bar i,.col{transition:none}}
 </style>
 
-<canvas id="scene" aria-label="Mapa 3D de Lima con los proyectos del CODIP como columnas de luz"></canvas>
+<canvas id="scene" aria-label="Maqueta 3D de Lima: cada proyecto del CODIP es un edificio con la altura de sus pisos"></canvas>
 
 <div class="hud">
   <div class="top">
-    <div class="brand">Sala CODIP<small>Mercado inmobiliario de Lima · ventas por proyecto</small></div>
-    <span class="status" id="status">Cargando…</span>
+    <div class="brand"><em>Atlas</em> CODIP<small>Mercado de departamentos de Lima y Callao</small></div>
+    <span class="status" id="status">Cargando la base…</span>
     <span class="spacer"></span>
-    <button class="btn" id="btnVoz" aria-pressed="false" title="Que ORBE responda en voz alta">Voz</button>
-    <button class="btn" id="btnCsv" title="Abre el CSV completo del CODIP. Se procesa en tu navegador, no se sube a ningún lado.">Cargar CSV completo</button>
-    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <button class="btn alert" id="btnAl">Alertas</button>
+    <button class="btn" id="btnInm">Inmobiliarias</button>
+    <button class="btn mob" id="btnDatos" aria-pressed="false">Datos</button>
+    <button class="btn" id="btnVoz" aria-pressed="false" title="Que Atlas responda en voz alta">Voz</button>
+    <select class="btn" id="selVoz" aria-label="Tipo de voz de Atlas" title="Elige la voz de Atlas"></select>
+    <div id="strip"></div>
   </div>
 
-  <div class="mid">
+  <div class="mid" id="mid">
+    <div class="sheetbar"><span id="sheetT">Datos</span><button class="btn" id="sheetX">Cerrar</button></div>
     <div class="col left">
       <section class="panel">
-        <h2>Lectura <span class="sub" id="scope">Toda la base</span></h2>
+        <h2>Lectura <span class="sub" id="scope">Todo Lima</span></h2>
         <div class="kpis">
-          <div class="kpi wide"><b id="kPm2">–</b><span>S/ por m² · mediana de venta</span></div>
-          <div class="kpi"><b id="kN">–</b><span>ventas</span></div>
-          <div class="kpi"><b id="kP">–</b><span>proyectos</span></div>
+          <div class="kpi wide"><b id="kPm2">–</b><span id="kPm2L">S/ por m² · mediana de cierre</span></div>
+          <div class="kpi"><b id="kN">–</b><span id="kNL">ventas</span></div>
+          <div class="kpi"><b id="kS">–</b><span>stock disponible</span></div>
+          <div class="kpi"><b id="kV">–</b><span>und/mes por proyecto · 6 m</span></div>
+          <div class="kpi"><b id="kM">–</b><span>meses para agotar</span></div>
           <div class="kpi"><b id="kT">–</b><span>ticket mediano</span></div>
-          <div class="kpi"><b id="kA">–</b><span>área mediana</span></div>
+          <div class="kpi"><b id="kP">–</b><span>proyectos</span></div>
         </div>
       </section>
       <section class="panel">
@@ -142,43 +192,48 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
       </section>
     </div>
 
-    <div class="col right">
-      <section class="panel">
-        <h2><span id="yrTitle">Ventas por año</span>
-          <span class="seg" id="segMet">
-            <button data-met="ventas" aria-pressed="true">Ventas</button>
-            <button data-met="pm2" aria-pressed="false">S/ m²</button>
-            <button data-met="ticket" aria-pressed="false">Ticket</button>
-            <button data-met="area" aria-pressed="false">Área</button>
-          </span>
-        </h2>
+    <div class="col right" id="colR">
+      <section class="panel" id="dos" hidden></section>
+      <section class="panel side">
+        <h2>Altura de los edificios</h2>
+        <span class="seg" id="segMet">
+          <button data-met="pisos" aria-pressed="true">Pisos</button>
+          <button data-met="ventas" aria-pressed="false">Ventas</button>
+          <button data-met="stock" aria-pressed="false">Stock</button>
+          <button data-met="pm2" aria-pressed="false">S/ m²</button>
+          <button data-met="ticket" aria-pressed="false">Ticket</button>
+        </span>
+        <div class="legend" style="margin-top:9px"><span id="lg0">–</span><i></i><span id="lg1">–</span></div>
+        <div class="note">Color: S/ por m² de cierre del proyecto. Gris: sin ventas en el periodo.</div>
+      </section>
+      <section class="panel side">
+        <h2><span id="yrTitle">Ventas por mes</span></h2>
         <div class="years" id="years"></div>
         <div class="yl" id="yl"></div>
-        <div class="note" id="yrNote"></div>
+        <h2 style="margin-top:10px">Periodo
+          <span class="seg" id="segPer">
+            <button data-per="6" aria-pressed="false">6 m</button>
+            <button data-per="12" aria-pressed="true">12 m</button>
+            <button data-per="2025" aria-pressed="false">2025</button>
+            <button data-per="2026" aria-pressed="false">2026</button>
+            <button data-per="all" aria-pressed="false">Todo</button>
+          </span>
+        </h2>
+        <div class="note" id="perNote"></div>
       </section>
-      <section class="panel">
+      <section class="panel side">
         <h2>Dormitorios <span class="sub">% de ventas · S/ m²</span></h2>
         <div class="rows" id="dorms"></div>
-      </section>
-      <section class="panel ficha" id="ficha" hidden>
-        <h2>Proyecto <button class="chip" id="fichaX" aria-label="Cerrar ficha">cerrar</button></h2>
-        <h3 id="fN"></h3>
-        <dl id="fD"></dl>
-      </section>
-      <section class="panel">
-        <h2>Mapa <span class="sub" id="lgTxt">altura: ventas</span></h2>
-        <div class="legend"><span id="lg0">–</span><i></i><span id="lg1">–</span></div>
-        <div class="note">Color: S/ por m² de venta (mediana del proyecto)</div>
       </section>
     </div>
   </div>
 
   <div class="dockwrap">
-    <div class="hint">Arrastra para girar · rueda para acercar · W A S D para caminar · clic en una columna para ver el proyecto</div>
+    <div class="hint">Arrastra para girar · rueda para acercar · W A S D para caminar · clic en un edificio: ficha · doble clic en el piso: competencia a 1 km</div>
     <div class="dock">
-      <div class="say"><span class="who">ORBE</span><p id="say" aria-live="polite"></p></div>
+      <div class="say"><span class="who">ATLAS</span><p id="say" aria-live="polite"></p></div>
       <form class="cmd" id="cmd" autocomplete="off">
-        <input id="q" type="text" placeholder="Pídeme algo: “muéstrame Miraflores”, “compara Lince vs Jesús María”, “el más caro”…" aria-label="Orden para ORBE">
+        <input id="q" type="text" placeholder="“proyectos de Abril en Jesús María” · “-12.0931, -77.0465” · “competencia de Dorué” · “inmobiliarias”" aria-label="Orden para Atlas">
         <button class="btn" type="button" id="btnMic" hidden aria-pressed="false">Hablar</button>
         <button class="btn" type="submit">Enviar</button>
       </form>
@@ -187,163 +242,157 @@ body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:
   </div>
 </div>
 <div id="tip" hidden></div>
-<div id="drop" hidden>Suelta el CSV del CODIP</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
 const median = a => { if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
-const fmtN = n => Math.round(n).toLocaleString("es-PE");
+const fmtN = n => Math.round(n).toLocaleString("en-US");
 const fmtS = n => n ? "S/ "+fmtN(n) : "–";
 const fmtK = n => !n ? "–" : n>=1e6 ? "S/ "+(n/1e6).toFixed(2)+" M" : "S/ "+Math.round(n/1e3)+" k";
-const yearOf = s => new Date(Date.UTC(1899,11,30)+s*864e5).getUTCFullYear();
-const dateOf = s => { const d=new Date(Date.UTC(1899,11,30)+s*864e5); return ["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"][d.getUTCMonth()]+" "+d.getUTCFullYear(); };
+const fmt1 = n => (isFinite(n)&&n>0) ? n.toFixed(1) : "–";
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"], MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","setiembre","octubre","noviembre","diciembre"];
+const mlabel = m => MES[m%12]+"-"+(25+Math.floor(m/12));
+const title = s => String(s||"").toLowerCase().replace(/(^|[\s\-|(])\S/g,c=>c.toUpperCase());
+function el(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 
 /* ---------- data ---------- */
-let P=[], U=[], UY=[];            // projects, units [pi, serial, dorms, area, pm2, price], unit years
-let isSample=true, maxSerial=0;
-const state={ f:{dist:null, inm:null, dorms:null, y0:null, y1:null}, metric:"ventas", dim:"d", sel:null };
-const MET={ ventas:{lb:"Ventas", unit:"ventas"}, pm2:{lb:"S/ m²"}, ticket:{lb:"Ticket"}, area:{lb:"Área"} };
-let A=null;                        // last aggregation
-
-function pass(i){
-  const u=U[i], p=P[u[0]], f=state.f;
-  if(f.dist && !f.dist.has(p.d)) return false;
-  if(f.inm && p.inm!==f.inm) return false;
-  if(f.dorms!=null && (f.dorms>=4 ? u[2]<4 : u[2]!==f.dorms)) return false;
-  if(f.y0!=null && UY[i]<f.y0) return false;
-  if(f.y1!=null && UY[i]>f.y1) return false;
-  return true;
-}
-function bucket(){ return {n:0, pm:[], tk:[], ar:[]}; }
-function push(b,u){ b.n++; if(u[4]>0) b.pm.push(u[4]); if(u[5]>0) b.tk.push(u[5]); if(u[3]>0) b.ar.push(u[3]); }
-function val(b,met){ return !b ? 0 : met==="ventas" ? b.n : met==="pm2" ? median(b.pm) : met==="ticket" ? median(b.tk) : median(b.ar); }
-function fmtMet(v,met){ return met==="ventas" ? fmtN(v) : met==="pm2" ? fmtS(v) : met==="ticket" ? fmtK(v) : v ? v.toFixed(0)+" m²" : "–"; }
+// P[i].u = 7 values per unit: dorm, area×10, sold, month index (0 = ene-2025; -1 stock), closing S//m², sale price/100, list price/100
+let P=[], M=21, corte="";
+const state={ f:{dist:null, inm:null, dorms:null}, per:[10,21], perKey:"12", metric:"pisos", dim:"d", sel:null, view:null, back:[], cands:null, candKind:"proj", candTitle:"", inmSel:null, pt:null, picked:null, hl:null, sheet:false };
+const MET={ pisos:{lb:"Pisos"}, ventas:{lb:"Ventas"}, stock:{lb:"Stock"}, pm2:{lb:"S/ m²"}, ticket:{lb:"Ticket"}, area:{lb:"Área"} };
+let A=null;
+const km = (p,pt) => Math.hypot(p.x-pt.x,p.z-pt.z);
+function passP(p){ const f=state.f;
+  if(f.dist && !f.dist.has(p.di)) return false;
+  if(f.inm && p.e!==f.inm) return false;
+  if(state.pt && km(p,state.pt)>state.pt.r) return false;
+  return true; }
+const bk = () => ({n:0,n6:0,st:0,ps:0,np:0,pm:[],tk:[],ar:[]});
+function addU(b,u,k,inPer){ if(u[k+2]){ if(u[k+3]>M-6) b.n6++; if(!inPer) return; b.n++; if(u[k+4]>1000) b.pm.push(u[k+4]); if(u[k+5]>0) b.tk.push(u[k+5]*100); if(u[k+1]>0) b.ar.push(u[k+1]/10); } else b.st++; }
+function val(b,met){ return !b ? 0 : met==="pisos" ? b.ps : met==="ventas" ? b.n : met==="stock" ? b.st : met==="pm2" ? median(b.pm) : met==="ticket" ? median(b.tk) : median(b.ar); }
+function fmtMet(v,met){ return met==="pisos" ? fmtN(v)+" pisos" : (met==="ventas"||met==="stock") ? fmtN(v) : met==="pm2" ? fmtS(v) : met==="ticket" ? fmtK(v) : v ? v.toFixed(0)+" m²" : "–"; }
 function aggregate(){
-  const all=bucket(), proj=new Map(), dist=new Map(), inm=new Map(), yr=new Map(), dm=new Map();
-  const add=(m,k,u)=>{ let b=m.get(k); if(!b) m.set(k,b=bucket()); push(b,u); };
-  for(let i=0;i<U.length;i++){ if(!pass(i)) continue; const u=U[i], p=P[u[0]];
-    push(all,u); add(proj,u[0],u); add(dist,p.d,u); add(inm,p.inm,u); add(yr,UY[i],u); add(dm,Math.min(u[2],4),u); }
-  A={all,proj,dist,inm,yr,dm}; return A;
+  const f=state.f, m0=state.per[0], m1=state.per[1];
+  const all=bk(), proj=new Map(), dist=new Map(), inm=new Map(), dm=new Map(), ser=Array.from({length:M+1},bk);
+  const get=(m,k)=>{ let b=m.get(k); if(!b) m.set(k,b=bk()); return b; };
+  P.forEach((p,i)=>{ if(!passP(p)) return; const u=p.u; let b=null,bd=null,bi=null;
+    for(let k=0;k<u.length;k+=7){ const dr=u[k]; if(f.dorms!=null && (f.dorms>=4 ? dr<4 : dr!==f.dorms)) continue;
+      if(!b){ b=get(proj,i); bd=get(dist,p.di); bi=get(inm,p.e); }
+      const sold=u[k+2], m=u[k+3], inPer=!sold||(m>=m0&&m<=m1);
+      if(sold){ const s=ser[m]; s.n++; if(u[k+4]>1000) s.pm.push(u[k+4]); if(u[k+5]>0) s.tk.push(u[k+5]*100); }
+      addU(all,u,k,inPer); addU(b,u,k,inPer); addU(bd,u,k,inPer); addU(bi,u,k,inPer); addU(get(dm,Math.min(dr,4)),u,k,inPer); } });
+  proj.forEach((b,i)=>{ if(!b.n && !b.st){ proj.delete(i); return; } const p=P[i]; b.ps=p.ps;
+    for(const g of [all,dist.get(p.di),inm.get(p.e)]){ g.ps=Math.max(g.ps,p.ps); g.np++; } });
+  A={all,proj,dist,inm,dm,ser}; return A;
 }
 
 /* ---------- 3D room ---------- */
-const canvas=$("scene");
+const canvas=$("scene"), BG=0xe9eff4;
 const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-renderer.setClearColor(0x050d1a,1);
-const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x050d1a,0.016);
-const camera=new THREE.PerspectiveCamera(50,1,0.1,400);
-const cam={ tx:0,tz:0, th:0.6, ph:0.95, r:26, gtx:0,gtz:0, gth:0.6, gph:0.95, gr:26, idle:0 };
-const HOLO=0x5fe3ff, AMBER=0xffb84a;
+renderer.setClearColor(BG,1);
+const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(BG,0.007);
+scene.add(new THREE.AmbientLight(0xffffff,.72)); { const d=new THREE.DirectionalLight(0xffffff,.55); d.position.set(-30,60,25); scene.add(d); }
+const camera=new THREE.PerspectiveCamera(50,1,0.1,600);
+const cam={ tx:0,tz:0, th:0.5, ph:0.95, r:40, gtx:0,gtz:0, gth:0.5, gph:0.95, gr:40, idle:0 };
+const AMBER=0xe8730c, GEO={lat:-12.09,lon:-77.03,k:Math.cos(-12.09*Math.PI/180)};
+const toXZ=(lat,lon)=>[(lon-GEO.lon)*111.32*GEO.k, -(lat-GEO.lat)*110.57];
 
-// floor: grid + range rings (every 5 km)
-const grid=new THREE.GridHelper(80,80,0x1f6f9a,0x12385a); grid.material.transparent=true; grid.material.opacity=.55; scene.add(grid);
-for(const r of [5,10,15,20]){ const g=new THREE.RingGeometry(r-.02,r+.02,128); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:HOLO,transparent:true,opacity:.22,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=.01; scene.add(m); }
-// dust
-{ const n=700, pos=new Float32Array(n*3); for(let i=0;i<n;i++){ pos[i*3]=(Math.random()-.5)*70; pos[i*3+1]=Math.random()*16; pos[i*3+2]=(Math.random()-.5)*70; }
-  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x7fdcff,size:.06,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}))); }
-
-function textSprite(txt,color,size){
+{ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0xf3f7fa})); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; scene.add(floor); }
+const grid=new THREE.GridHelper(160,160,0x8fa9be,0xcbd8e3); grid.material.transparent=true; grid.material.opacity=.75; scene.add(grid);
+for(const r of [5,10,20,30,40]){ const m=new THREE.Mesh(new THREE.RingGeometry(r-.03,r+.03,160),new THREE.MeshBasicMaterial({color:0x4f86ad,transparent:true,opacity:.4,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=.01; scene.add(m); }
+function textSprite(txt,color){
   const c=document.createElement("canvas"); c.width=512; c.height=96; const x=c.getContext("2d");
-  x.font="600 "+(size||44)+"px 'Chakra Petch', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
-  x.shadowColor=color; x.shadowBlur=14; x.fillStyle=color; x.fillText(txt.toUpperCase(),256,48);
-  const t=new THREE.CanvasTexture(c); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,opacity:.85}));
-  s.scale.set(3.8,.71,1); return s;
-}
-{ const n=textSprite("N ↑","#9cc4d8",40); n.position.set(0,.4,-21.5); n.scale.set(3,.56,1); scene.add(n); }
+  x.font="600 44px 'Chakra Petch', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+  x.lineWidth=7; x.strokeStyle="rgba(255,255,255,.9)"; x.strokeText(txt.toUpperCase(),256,48); x.fillStyle=color; x.fillText(txt.toUpperCase(),256,48);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,opacity:.9}));
+  s.scale.set(4.4,.82,1); return s; }
+{ const n=textSprite("N ↑","#44627b"); n.position.set(0,.4,-44); scene.add(n); }
 
-let cols=[], labels=[], geo0={lat:-12.1,lon:-77.03,k:1};
-const boxG=new THREE.BoxGeometry(.17,1,.17); boxG.translate(0,.5,0);
-const worldGroup=new THREE.Group(); scene.add(worldGroup);
-function xz(p){ return [ (p.lon-geo0.lon)*111.32*geo0.k, -(p.lat-geo0.lat)*110.57 ]; }
+let cols=[], labels=[];
+const boxG=new THREE.BoxGeometry(.24,1,.24); boxG.translate(0,.5,0);
+const world=new THREE.Group(); scene.add(world);
 function buildWorld(){
-  while(worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
-  cols=[]; labels=[];
-  const ok=P.filter(p=>p.lat&&p.lon);
-  geo0.lat=median(ok.map(p=>p.lat)); geo0.lon=median(ok.map(p=>p.lon)); geo0.k=Math.cos(geo0.lat*Math.PI/180);
-  P.forEach((p,i)=>{
-    const [x,z]=xz(p); p.x=Math.max(-38,Math.min(38,x)); p.z=Math.max(-38,Math.min(38,z));
-    const m=new THREE.Mesh(boxG,new THREE.MeshBasicMaterial({color:HOLO,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}));
-    m.position.set(p.x,0,p.z); m.scale.y=.01; m.userData={i,h:.01,op:.62}; worldGroup.add(m); cols.push(m);
-  });
-  const byD=new Map(); P.forEach(p=>{ let a=byD.get(p.d); if(!a) byD.set(p.d,a=[]); a.push(p); });
-  byD.forEach((a,d)=>{ if(byD.size>30 && a.length<4) return;
-    const s=textSprite(d,"#bfefff"); s.position.set(median(a.map(p=>p.x)),0,median(a.map(p=>p.z))); s.userData={d,cx:s.position.x,cz:s.position.z}; worldGroup.add(s); labels.push(s); });
+  P.forEach((p,i)=>{ const m=new THREE.Mesh(boxG,new THREE.MeshLambertMaterial({color:0x2f8fc4,transparent:true,opacity:.92}));
+    m.position.set(p.x,0,p.z); m.scale.y=.01; m.userData={i,h:.01,op:.92}; world.add(m); cols.push(m); });
+  const byD=new Map(); P.forEach(p=>{ let a=byD.get(p.di); if(!a) byD.set(p.di,a=[]); a.push(p); });
+  byD.forEach((a,d)=>{ const s=textSprite(d,"#0f2a43"); s.position.set(median(a.map(p=>p.x)),1,median(a.map(p=>p.z))); s.userData={d}; world.add(s); labels.push(s); });
 }
-const lerpC=(a,b,t)=>a.clone().lerp(b,t);
-const C0=new THREE.Color(0x1d5fb0), C1=new THREE.Color(0x5fe3ff), C2=new THREE.Color(0xf2fbff);
+const C0=new THREE.Color(0xbfe3f2), C1=new THREE.Color(0x2f8fc4), C2=new THREE.Color(0x0b2f5e), CN=new THREE.Color(0xb4c0cb), CA=new THREE.Color(AMBER);
 let pmLo=0, pmHi=1;
-function ramp(v){ const t=Math.max(0,Math.min(1,(v-pmLo)/(pmHi-pmLo||1))); return t<.5 ? lerpC(C0,C1,t*2) : lerpC(C1,C2,(t-.5)*2); }
+function ramp(v){ const t=Math.max(0,Math.min(1,(v-pmLo)/(pmHi-pmLo||1))); return t<.5 ? C0.clone().lerp(C1,t*2) : C1.clone().lerp(C2,(t-.5)*2); }
 function updateWorld(){
-  const met=state.metric; let mx=0, mn=Infinity; A.proj.forEach(b=>{ const v=val(b,met); if(v>0){ mx=Math.max(mx,v); mn=Math.min(mn,v); } }); if(!(mx>mn)) mn=0;
+  const met=state.metric, vs=[]; A.proj.forEach(b=>{ const v=val(b,met); if(v>0) vs.push(v); }); vs.sort((a,b)=>a-b);
+  const lo=vs.length?vs[Math.floor(vs.length*.03)]:0, hi=vs.length?vs[Math.min(vs.length-1,Math.floor(vs.length*.97))]:1;
   const dTop=new Map();
   cols.forEach(m=>{ const i=m.userData.i, b=A.proj.get(i), p=P[i];
-    if(!b){ m.userData.h=.04; m.userData.op=.07; m.material.color.setHex(0x2a7fb0); return; }
-    const v=val(b,met), h = met==="ventas" ? .25+Math.sqrt(v)*.62 : .35+Math.max(0,(v-mn)/((mx-mn)||1))*6;
-    m.userData.h=h; m.userData.op = state.sel===i ? 1 : .62;
-    m.material.color.copy(state.sel===i ? new THREE.Color(AMBER) : ramp(median(b.pm)));
-    dTop.set(p.d,Math.max(dTop.get(p.d)||0,h));
-  });
-  labels.forEach(s=>{ const on=dTop.has(s.userData.d); s.userData.y=(dTop.get(s.userData.d)||0)+1.1; s.material.opacity=on?.9:.18; });
+    if(!b || (state.hl && !state.hl.has(i))){ m.userData.h=.04; m.userData.op=.25; m.material.color.copy(CN); return; }
+    const v=val(b,met), h = met==="pisos" ? .12+v*.135 : (met==="ventas"||met==="stock") ? .2+Math.sqrt(v)*.42 : v>0 ? .4+Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1)))*6 : .15;
+    const pm=median(b.pm), on = state.sel===i || (state.picked && state.picked.has(i));
+    m.userData.h=h; m.userData.op = on ? 1 : .92;
+    m.material.color.copy(on ? CA : pm ? ramp(pm) : CN);
+    dTop.set(p.di,Math.max(dTop.get(p.di)||0,h)); });
+  labels.forEach(s=>{ const on=dTop.has(s.userData.d); s.userData.y=(dTop.get(s.userData.d)||0)+1.2; s.material.opacity=on?.95:.25; });
 }
 
-// ORBE: the assistant's body
+// ATLAS: the assistant's body, an orange core with orbiting rings
 const orb=new THREE.Group(); scene.add(orb);
-{ const n=800, pos=new Float32Array(n*3);
-  for(let i=0;i<n;i++){ const u=Math.random()*2-1, a=Math.random()*6.283, r=.42+Math.random()*.1, s=Math.sqrt(1-u*u); pos[i*3]=r*s*Math.cos(a); pos[i*3+1]=r*u; pos[i*3+2]=r*s*Math.sin(a); }
-  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  orb.cloud=new THREE.Points(g,new THREE.PointsMaterial({color:0xaef3ff,size:.045,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false})); orb.add(orb.cloud);
-  orb.rings=[.72,.86].map((r,i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,.009,6,90),new THREE.MeshBasicMaterial({color:i?AMBER:HOLO,transparent:true,opacity:.85})); m.rotation.x=1.2+i*.9; orb.add(m); return m; });
+{ const mk=(n,r0,r1,size,color,op)=>{ const pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){ const u=Math.random()*2-1, a=Math.random()*6.283, r=r0+Math.random()*(r1-r0), s=Math.sqrt(1-u*u); pos[i*3]=r*s*Math.cos(a); pos[i*3+1]=r*u; pos[i*3+2]=r*s*Math.sin(a); }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    const m=new THREE.Points(g,new THREE.PointsMaterial({color,size,transparent:true,opacity:op,depthWrite:false})); orb.add(m); return m; };
   const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"); const gr=x.createRadialGradient(64,64,0,64,64,64);
-  gr.addColorStop(0,"rgba(190,245,255,.9)"); gr.addColorStop(.3,"rgba(95,227,255,.35)"); gr.addColorStop(1,"rgba(95,227,255,0)"); x.fillStyle=gr; x.fillRect(0,0,128,128);
-  orb.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); orb.glow.scale.set(2.6,2.6,1); orb.add(orb.glow);
-  orb.position.set(0,5,0); orb.goal=new THREE.Vector3(0,5,0); orb.busy=0; orb.talk=0;
-}
+  gr.addColorStop(0,"rgba(255,160,50,.85)"); gr.addColorStop(.35,"rgba(245,130,20,.35)"); gr.addColorStop(1,"rgba(245,130,20,0)"); x.fillStyle=gr; x.fillRect(0,0,128,128);
+  orb.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); orb.glow.scale.set(6,6,1); orb.add(orb.glow);
+  orb.core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),new THREE.MeshBasicMaterial({color:0xff8a1c,wireframe:true})); orb.add(orb.core);
+  orb.heart=new THREE.Mesh(new THREE.SphereGeometry(.3,20,14),new THREE.MeshBasicMaterial({color:0xffb347})); orb.add(orb.heart);
+  orb.cloud=mk(1500,.8,1.0,.07,0xe8730c,.9);
+  orb.rings=[1.3,1.52,1.75].map((r,i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,.02,6,120),new THREE.MeshBasicMaterial({color:i===1?0x0f2a43:AMBER})); m.rotation.x=1.1+i*.75; m.rotation.y=i*.6; orb.add(m); return m; });
+  orb.position.set(0,8,0); orb.goal=new THREE.Vector3(0,8,0); orb.busy=0; orb.talk=0; }
 const beams=[];
-for(let i=0;i<6;i++){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));
-  const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:AMBER,transparent:true,opacity:0,blending:THREE.AdditiveBlending})); l.userData={to:null,life:0}; scene.add(l); beams.push(l); }
-function scan(projIdx){ beams.forEach((b,i)=>{ b.userData.to = projIdx[i]!=null ? cols[projIdx[i]] : null; b.userData.life = b.userData.to ? 3.2 : 0; }); }
+for(let i=0;i<8;i++){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));
+  const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:AMBER,transparent:true,opacity:0})); l.userData={to:null,life:0}; scene.add(l); beams.push(l); }
+function scan(ids){ beams.forEach((b,i)=>{ b.userData.to = ids[i]!=null ? cols[ids[i]] : null; b.userData.life = b.userData.to ? 3.5 : 0; }); }
+const pin=new THREE.Group(); pin.visible=false; scene.add(pin);
+{ const ring=new THREE.Mesh(new THREE.RingGeometry(.98,1,128),new THREE.MeshBasicMaterial({color:AMBER,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=.04; pin.ring=ring; pin.add(ring);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1,96),new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false})); disc.rotation.x=-Math.PI/2; disc.position.y=.03; pin.disc=disc; pin.add(disc);
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([0,0,0,0,6,0]),3)); pin.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:AMBER}))); }
 
 function resize(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 addEventListener("resize",resize);
-
-// camera: orbit / pan / zoom / walk
 const keys=new Set(); let drag=null, moved=0, pinch=0; const ptrs=new Map();
 canvas.addEventListener("pointerdown",e=>{ canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]); drag={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey}; moved=0; cam.idle=0; canvas.classList.add("drag");
   if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); } });
 canvas.addEventListener("pointermove",e=>{
   if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){ const [a,b]=[...ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) cam.gr=Math.max(4,Math.min(70,cam.gr*pinch/d)); pinch=d; moved=9; return; }
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) cam.gr=Math.max(3,Math.min(130,cam.gr*pinch/d)); pinch=d; moved=9; return; }
   if(drag){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; cam.idle=0;
     if(drag.pan){ const k=cam.r*.0016; cam.gtx-=(Math.cos(cam.th)*dx+Math.sin(cam.th)*dy)*k; cam.gtz-=(-Math.sin(cam.th)*dx+Math.cos(cam.th)*dy)*k; }
     else { cam.gth-=dx*.005; cam.gph=Math.max(.15,Math.min(1.5,cam.gph-dy*.004)); } }
   else hover(e);
 });
-const endPtr=e=>{ ptrs.delete(e.pointerId); pinch=0; canvas.classList.remove("drag"); if(drag && moved<5) click(e); drag=null; };
-canvas.addEventListener("pointerup",endPtr); canvas.addEventListener("pointercancel",e=>{ ptrs.delete(e.pointerId); drag=null; });
+canvas.addEventListener("pointerup",e=>{ ptrs.delete(e.pointerId); pinch=0; canvas.classList.remove("drag"); if(drag && moved<5){ const i=pick(e); if(i!=null) select(i,true); } drag=null; });
+canvas.addEventListener("pointercancel",e=>{ ptrs.delete(e.pointerId); drag=null; });
 canvas.addEventListener("pointerleave",()=>{ $("tip").hidden=true; });
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-canvas.addEventListener("wheel",e=>{ e.preventDefault(); cam.gr=Math.max(4,Math.min(70,cam.gr*(1+Math.sign(e.deltaY)*.1))); cam.idle=0; },{passive:false});
-addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; keys.add(e.key.toLowerCase()); });
+canvas.addEventListener("wheel",e=>{ e.preventDefault(); cam.gr=Math.max(3,Math.min(130,cam.gr*(1+Math.sign(e.deltaY)*.1))); cam.idle=0; },{passive:false});
+canvas.addEventListener("dblclick",e=>{ if(pick(e)!=null) return; setRay(e); const t=-ray.ray.origin.y/ray.ray.direction.y; if(!(t>0)) return;
+  const x=ray.ray.origin.x+ray.ray.direction.x*t, z=ray.ray.origin.z+ray.ray.direction.z*t; say(zone(x,z,1,null,"el punto que marcaste")); });
+addEventListener("keydown",e=>{ if(/INPUT|SELECT/.test(e.target.tagName)) return; keys.add(e.key.toLowerCase()); });
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 function flyTo(x,z,r){ cam.gtx=x; cam.gtz=z; if(r) cam.gr=r; cam.idle=0; }
-
 const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
-function pick(e){ const r=canvas.getBoundingClientRect(); v2.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(v2,camera);
-  const hit=ray.intersectObjects(cols.filter(m=>A.proj.has(m.userData.i)),false)[0]; return hit ? hit.object.userData.i : null; }
+function setRay(e){ const r=canvas.getBoundingClientRect(); v2.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(v2,camera); }
+function pick(e){ setRay(e); const hit=ray.intersectObjects(cols.filter(m=>m.userData.op>.5),false)[0]; return hit ? hit.object.userData.i : null; }
 function hover(e){ const i=pick(e), t=$("tip"); if(i==null){ t.hidden=true; return; }
-  const p=P[i], b=A.proj.get(i); t.innerHTML=""; const h=document.createElement("b"); h.textContent=p.n; t.appendChild(h);
-  t.appendChild(document.createTextNode(p.d+" · "+p.inm)); t.appendChild(document.createElement("br"));
-  t.appendChild(document.createTextNode(fmtN(b.n)+" ventas · "+fmtS(median(b.pm))+"/m²"));
-  t.hidden=false; t.style.left=Math.min(innerWidth-250,e.clientX+14)+"px"; t.style.top=(e.clientY+14)+"px"; }
-function click(e){ const i=pick(e); if(i!=null) select(i,true); }
+  const p=P[i], b=A.proj.get(i)||bk(); t.innerHTML=""; t.append(el("b",null,p.n), document.createTextNode(p.di+" · "+title(p.e)), el("br"),
+    document.createTextNode((p.ps?p.ps+" pisos · ":"")+fmtN(b.n)+" ventas · "+fmtN(b.st)+" en stock"+(b.pm.length?" · "+fmtS(median(b.pm))+"/m²":"")));
+  t.hidden=false; t.style.left=Math.min(innerWidth-260,e.clientX+14)+"px"; t.style.top=(e.clientY+14)+"px"; }
 
 let last=performance.now();
 function tick(now){
@@ -353,255 +402,402 @@ function tick(now){
   if(keys.has("s")||keys.has("arrowdown")){ cam.gtx-=fx*sp; cam.gtz-=fz*sp; cam.idle=0; }
   if(keys.has("a")||keys.has("arrowleft")){ cam.gtx+=fz*sp; cam.gtz-=fx*sp; cam.idle=0; }
   if(keys.has("d")||keys.has("arrowright")){ cam.gtx-=fz*sp; cam.gtz+=fx*sp; cam.idle=0; }
-  cam.idle+=dt; if(!reduce && cam.idle>6) cam.gth+=dt*.03;
+  cam.idle+=dt; if(!reduce && cam.idle>8) cam.gth+=dt*.025;
   const k=reduce?1:1-Math.pow(.002,dt);
   cam.tx+=(cam.gtx-cam.tx)*k; cam.tz+=(cam.gtz-cam.tz)*k; cam.th+=(cam.gth-cam.th)*k; cam.ph+=(cam.gph-cam.ph)*k; cam.r+=(cam.gr-cam.r)*k;
   camera.position.set(cam.tx+cam.r*Math.sin(cam.ph)*Math.sin(cam.th), cam.r*Math.cos(cam.ph), cam.tz+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));
-  camera.lookAt(cam.tx,2,cam.tz);
+  camera.lookAt(cam.tx,1.5,cam.tz);
   for(const m of cols){ m.scale.y+=(m.userData.h-m.scale.y)*k; m.material.opacity+=(m.userData.op-m.material.opacity)*k; }
-  for(const s of labels){ s.position.y+=((s.userData.y||1)-s.position.y)*k; }
+  const ls=Math.max(.7,Math.min(1.45,cam.r/14));
+  for(const s of labels){ s.position.y+=((s.userData.y||1)-s.position.y)*k; s.scale.set(4.4*ls,.82*ls,1); }
   orb.busy=Math.max(0,orb.busy-dt); orb.talk=Math.max(0,orb.talk-dt);
-  const spin=orb.busy>0?4:.6;
+  const spin=orb.busy>0?4.5:.7, os=Math.max(.75,Math.min(3,cam.r/22));
   orb.position.lerp(orb.goal,reduce?1:1-Math.pow(.02,dt)); if(!reduce) orb.position.y+=Math.sin(T*1.4)*.004;
-  orb.cloud.rotation.y+=dt*spin*.5; orb.rings[0].rotation.z+=dt*spin; orb.rings[1].rotation.z-=dt*spin*.7; orb.rings[1].rotation.x+=dt*.3;
-  const pulse=1+(orb.talk>0?Math.sin(T*14)*.12:0)+(orb.busy>0?.18:0); orb.cloud.scale.setScalar(pulse); orb.glow.scale.setScalar(2.6*pulse);
-  for(const b of beams){ const u=b.userData; u.life=Math.max(0,u.life-dt); b.material.opacity=Math.min(.8,u.life*.6);
+  orb.cloud.rotation.y+=dt*spin*.5; orb.core.rotation.y-=dt*spin; orb.core.rotation.x+=dt*.4;
+  orb.rings[0].rotation.z+=dt*spin; orb.rings[1].rotation.z-=dt*spin*.7; orb.rings[1].rotation.x+=dt*.3; orb.rings[2].rotation.y+=dt*spin*.4;
+  const pulse=1+(orb.talk>0?Math.sin(T*14)*.1:0)+(orb.busy>0?.15:0); orb.scale.setScalar(os); orb.cloud.scale.setScalar(pulse); orb.heart.scale.setScalar(1+(orb.talk>0?Math.sin(T*18)*.3:Math.sin(T*2)*.08)); orb.glow.scale.setScalar(6*pulse);
+  for(const b of beams){ const u=b.userData; u.life=Math.max(0,u.life-dt); b.material.opacity=Math.min(.9,u.life*.6);
     if(u.to && u.life>0){ const a=b.geometry.attributes.position.array; a[0]=orb.position.x;a[1]=orb.position.y;a[2]=orb.position.z; a[3]=u.to.position.x;a[4]=u.to.scale.y;a[5]=u.to.position.z; b.geometry.attributes.position.needsUpdate=true; } }
-  // side panels lean with the camera, like sheets of light hanging in the room
-  const lean=Math.sin(cam.th)*3; if(innerWidth>760) document.querySelector(".col.left").style.setProperty("transform","rotateY("+(9+lean)+"deg)"); if(innerWidth>760) document.querySelector(".col.right").style.setProperty("transform","rotateY("+(-9+lean)+"deg)");
+  if(innerWidth>760){ const lean=Math.sin(cam.th)*3; document.querySelector(".col.left").style.transform="rotateY("+(9+lean)+"deg)"; $("colR").style.transform="rotateY("+(-9+lean)+"deg)"; }
   renderer.render(scene,camera);
   requestAnimationFrame(tick);
 }
 
-/* ---------- panels ---------- */
+/* ---------- side panels ---------- */
+function perText(){ return state.perKey==="6"?"últimos 6 meses":state.perKey==="12"?"últimos 12 meses":state.perKey==="all"?"desde ene-2025":state.perKey; }
 function scopeText(){ const f=state.f, a=[];
-  if(f.dist) a.push([...f.dist].join(" + ")); if(f.inm) a.push(f.inm); if(f.dorms!=null) a.push(f.dorms>=4?"4+ dorm.":f.dorms+" dorm.");
-  if(f.y0!=null||f.y1!=null) a.push(f.y0===f.y1?String(f.y0):(f.y0||"…")+"–"+(f.y1||"…"));
-  return a.length?a.join(" · "):"Toda la base"; }
+  if(state.pt) a.push("A "+state.pt.r+" km de "+state.pt.label);
+  if(f.dist) a.push([...f.dist].join(" + ")); if(f.inm) a.push(title(f.inm)); if(f.dorms!=null) a.push(f.dorms>=4?"4+ dorm.":f.dorms+" dorm.");
+  return a.length?a.join(" · "):"Todo Lima"; }
 function setPressed(seg,attr,v){ seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===v))); }
-function rankList(dim,met,minN){
+function setMetric(m){ state.metric=m; setPressed($("segMet"),"met",m); }
+function minN(){ return A.all.n>2000?8:A.all.n>300?4:1; }
+function rankList(dim,met,mn){
   const src = dim==="d"?A.dist : dim==="inm"?A.inm : A.proj, out=[];
-  src.forEach((b,k)=>{ if(met!=="ventas" && b.n<minN) return; out.push({k, name: dim==="n"?P[k].n:k, v:val(b,met), n:b.n}); });
-  return out.sort((a,b)=>b.v-a.v);
-}
-function minN(){ return A.all.n>400?5:A.all.n>60?3:1; }
-function row(name,vl,w,on,fn,title){ const b=document.createElement("button"); b.className="row"+(on?" on":""); b.type="button"; b.title=title||name;
-  const n=document.createElement("span"); n.className="nm"; n.textContent=name; const v=document.createElement("span"); v.className="vl"; v.textContent=vl;
-  const bar=document.createElement("span"); bar.className="bar"; const i=document.createElement("i"); i.style.width=Math.max(1,w*100)+"%"; bar.appendChild(i);
-  b.append(n,v,bar); if(fn) b.addEventListener("click",fn); return b; }
+  src.forEach((b,k)=>{ if((met==="pm2"||met==="ticket"||met==="area") && b.n<mn) return; const v=val(b,met); if(!v) return; out.push({k, name: dim==="n"?P[k].n : dim==="inm"?title(k) : k, v, n:b.n}); });
+  return out.sort((a,b)=>b.v-a.v); }
+function row(name,vl,w,on,fn,tt){ const b=el("button","row"+(on?" on":"")); b.type="button"; b.title=tt||name;
+  const bar=el("span","bar"), i=el("i"); i.style.width=Math.max(1,w*100)+"%"; bar.appendChild(i);
+  b.append(el("span","nm",name),el("span","vl",vl),bar); if(fn) b.addEventListener("click",fn); return b; }
 function render(){
   aggregate();
   const pms=[]; A.proj.forEach(b=>{ if(b.pm.length) pms.push(median(b.pm)); }); pms.sort((a,b)=>a-b);
   if(pms.length){ pmLo=pms[Math.floor(pms.length*.05)]; pmHi=pms[Math.min(pms.length-1,Math.floor(pms.length*.95))]; }
   updateWorld();
-  const a=A.all, met=state.metric;
+  const a=A.all, met=state.metric; let vs=0, vn=0; A.proj.forEach(b=>{ if(b.st>0){ vs+=b.n6/6; vn++; } });
   $("scope").textContent=scopeText();
-  $("kPm2").textContent=fmtS(median(a.pm)); $("kN").textContent=fmtN(a.n); $("kP").textContent=fmtN(A.proj.size);
-  $("kT").textContent=fmtK(median(a.tk)); $("kA").textContent=a.ar.length?median(a.ar).toFixed(0)+" m²":"–";
-  $("lg0").textContent=fmtS(pmLo); $("lg1").textContent=fmtS(pmHi); $("lgTxt").textContent="altura: "+MET[met].lb.toLowerCase();
-  // ranking
+  $("kPm2").textContent=fmtS(median(a.pm)); $("kPm2L").textContent="S/ por m² · mediana de cierre · "+perText();
+  $("kN").textContent=fmtN(a.n); $("kNL").textContent="ventas · "+perText(); $("kS").textContent=fmtN(a.st); $("kP").textContent=fmtN(A.proj.size);
+  $("kV").textContent=vn?fmt1(vs/vn):"–"; $("kM").textContent=a.n6?fmt1(a.st/(a.n6/6)):"–"; $("kT").textContent=fmtK(median(a.tk));
+  const S=$("strip"); S.innerHTML=""; [[fmtS(median(a.pm)),"S/ m² cierre"],[fmtN(a.n),"ventas"],[fmtN(a.st),"stock"],[vn?fmt1(vs/vn):"–","und/mes x proy."],[fmtN(A.proj.size),"proyectos"]].forEach(([v,l])=>{ const d=el("div"); d.append(el("b",null,v),el("span",null,l)); S.appendChild(d); });
+  $("lg0").textContent=fmtS(pmLo); $("lg1").textContent=fmtS(pmHi);
   const dimLb={d:"distritos",inm:"inmobiliarias",n:"proyectos"}[state.dim];
-  $("rkTitle").textContent=MET[met].lb+" · "+dimLb;
+  $("rkTitle").textContent=(met==="pisos"&&state.dim!=="n"?"Pisos (máx.)":MET[met].lb)+" · "+dimLb;
   const rk=rankList(state.dim,met,minN()).slice(0,8), mx=rk.length?rk[0].v:1, R=$("rank"); R.innerHTML="";
   rk.forEach(r=>{ const on = state.dim==="d" ? !!(state.f.dist&&state.f.dist.has(r.k)) : state.dim==="inm" ? state.f.inm===r.k : state.sel===r.k;
-    R.appendChild(row(r.name,fmtMet(r.v,met),r.v/mx,on,()=>{ if(state.dim==="d") run("distrito "+r.k,true); else if(state.dim==="inm") { state.f.inm = state.f.inm===r.k?null:r.k; render(); focusFilter(); } else select(r.k,true); },
-      r.name+" · "+fmtN(r.n)+" ventas")); });
-  if(!rk.length) R.textContent="Sin ventas con este filtro.";
-  // years
-  const ys=[...new Set(UY)].sort(); const Y=$("years"), YL=$("yl"); Y.innerHTML=""; YL.innerHTML="";
-  const vals=ys.map(y=>val(A.yr.get(y),met)), ymx=Math.max(1,...vals), lastY=ys[ys.length-1];
-  $("yrTitle").textContent=(met==="ventas"?"Ventas":MET[met].lb+" (mediana)")+" por año";
-  ys.forEach((y,i)=>{ const d=document.createElement("div"); d.className="yr"+(y===lastY&&met==="ventas"?" part":""); d.title=y+": "+fmtMet(vals[i],met)+(A.yr.get(y)?" · "+fmtN(A.yr.get(y).n)+" ventas":"");
-    const em=document.createElement("em"); em.textContent = met==="ventas"?fmtN(vals[i]) : met==="pm2"?(vals[i]/1e3).toFixed(1)+"k" : met==="ticket"?Math.round(vals[i]/1e3)+"k" : vals[i].toFixed(0);
-    const bar=document.createElement("i"); bar.style.height=(vals[i]/ymx*100)+"%"; d.append(em,bar); Y.appendChild(d);
-    const s=document.createElement("span"); s.textContent="’"+String(y).slice(2); YL.appendChild(s); });
-  $("yrNote").textContent = met==="ventas" ? lastY+" es parcial: la base llega a "+dateOf(maxSerial)+"." : "";
-  // dorms
+    R.appendChild(row(r.name,fmtMet(r.v,met),r.v/mx,on,()=>{ if(state.dim==="d"){ state.f.dist = on?null:new Set([r.k]); render(); focusFilter(); } else if(state.dim==="inm"){ say(openInm(r.k)); } else select(r.k,true); },r.name+" · "+fmtN(r.n)+" ventas")); });
+  if(!rk.length) R.textContent="Sin datos con este filtro.";
+  const sm = (met==="stock"||met==="pisos"||met==="area")?"ventas":met, vals=A.ser.map(b=>val(b,sm)), ymx=Math.max(1,...vals), Y=$("years"), YL=$("yl"); Y.innerHTML=""; YL.innerHTML="";
+  $("yrTitle").textContent=(sm==="ventas"?"Ventas":MET[sm].lb+" (mediana)")+" por mes";
+  vals.forEach((v,m)=>{ const d=el("div","yr"+((m<state.per[0]||m>state.per[1])?" off":"")); d.title=mlabel(m)+": "+fmtMet(v,sm)+" · "+fmtN(A.ser[m].n)+" ventas";
+    const i=el("i"); i.style.height=(v/ymx*100)+"%"; d.appendChild(i); Y.appendChild(d); YL.appendChild(el("span",null,m%6===0?mlabel(m):"")); });
+  $("perNote").textContent="Ventas, precios y ticket: "+perText()+". Velocidad y meses para agotar: siempre últimos 6 meses.";
   const D=$("dorms"); D.innerHTML="";
-  [1,2,3,4].forEach(k=>{ const b=A.dm.get(k); if(!b) return; const sh=b.n/(a.n||1);
-    D.appendChild(row((k===4?"4+":k)+" dorm.",Math.round(sh*100)+"% · "+fmtS(median(b.pm)),sh,state.f.dorms===k,()=>{ state.f.dorms = state.f.dorms===k?null:k; render(); },fmtN(b.n)+" ventas")); });
-  renderFicha(); renderChips();
+  [1,2,3,4].forEach(k=>{ const b=A.dm.get(k); if(!b||!b.n) return; const sh=b.n/(a.n||1);
+    D.appendChild(row((k===4?"4+":k)+" dorm.",Math.round(sh*100)+"% · "+fmtS(median(b.pm)),sh,state.f.dorms===k,()=>{ state.f.dorms = state.f.dorms===k?null:k; render(); },fmtN(b.n)+" ventas · "+fmtN(b.st)+" en stock")); });
+  renderDos(); renderChips();
 }
-function renderFicha(){ const F=$("ficha"); if(state.sel==null){ F.hidden=true; return; }
-  const p=P[state.sel], b=A.proj.get(state.sel)||bucket(); F.hidden=false; $("fN").textContent=p.n; const D=$("fD"); D.innerHTML="";
-  [["Inmobiliaria",p.inm],["Distrito",p.d+(p.s?" · "+p.s:"")],["Fase",p.fase||"–"],["NSE",p.nse||"–"],["Inicio de venta",p.ini?dateOf(p.ini):"–"],["Unidades totales",p.ut?fmtN(p.ut):"–"],
-   ["Ventas (filtro actual)",fmtN(b.n)],["S/ m² mediana",fmtS(median(b.pm))],["Ticket mediano",fmtK(median(b.tk))],["Área mediana",b.ar.length?median(b.ar).toFixed(0)+" m²":"–"]]
-   .forEach(([k,v])=>{ const dt=document.createElement("dt"); dt.textContent=k; const dd=document.createElement("dd"); dd.textContent=v; D.append(dt,dd); }); }
-const EXAMPLES=["Muéstrame Miraflores","Compara Lince vs Jesús María","El proyecto más caro","Top inmobiliarias","Solo 2 dormitorios","Ventas de 2025","Altura por precio","Vista general"];
+const EXAMPLES=["Alertas","Inmobiliarias","Proyectos de Abril en Jesús María","Competencia de Dorué Etapa 2","-12.0931, -77.0465","Compara Lince vs Jesús María","El proyecto más alto","El más caro en Miraflores","Últimos 6 meses","Vista general"];
 function renderChips(){ const C=$("chips"); C.innerHTML=""; const f=state.f;
-  const add=(t,cls,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip "+cls; b.textContent=t; b.addEventListener("click",fn); C.appendChild(b); };
+  const add=(t,cls,fn)=>{ const b=el("button","chip "+cls,t); b.type="button"; b.addEventListener("click",fn); C.appendChild(b); };
+  if(state.pt) add("× punto "+state.pt.r+" km","f",()=>{ clearPt(); if(state.view==="zone") state.view=null; render(); focusFilter(); });
   if(f.dist) add("× "+[...f.dist].join(" + "),"f",()=>{ f.dist=null; render(); focusFilter(); });
-  if(f.inm) add("× "+f.inm,"f",()=>{ f.inm=null; render(); focusFilter(); });
+  if(f.inm) add("× "+title(f.inm),"f",()=>{ f.inm=null; if(state.view==="inm") state.view=null; state.hl=null; render(); focusFilter(); });
   if(f.dorms!=null) add("× "+(f.dorms>=4?"4+":f.dorms)+" dorm.","f",()=>{ f.dorms=null; render(); });
-  if(f.y0!=null||f.y1!=null) add("× "+(f.y0===f.y1?f.y0:(f.y0||"…")+"–"+(f.y1||"…")),"f",()=>{ f.y0=f.y1=null; render(); });
   EXAMPLES.forEach(t=>add(t,"",()=>run(t))); }
 
-/* ---------- ORBE: understanding and doing ---------- */
-function focusFilter(){ // move camera and ORBE over whatever is in scope, and scan its top projects
-  const ids=[...A.proj.keys()]; if(!ids.length) return;
-  const xs=ids.map(i=>P[i].x), zs=ids.map(i=>P[i].z), cx=median(xs), cz=median(zs);
-  const spread=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
-  const filtered = state.f.dist||state.f.inm;
-  flyTo(filtered?cx:0, filtered?cz:0, Math.max(7,Math.min(30,spread*1.5+5)));
-  orb.goal.set(cx,filtered?4.2:5.5,cz); orb.busy=1.4;
-  scan(ids.sort((a,b)=>A.proj.get(b).n-A.proj.get(a).n).slice(0,filtered?5:0));
+/* ---------- dossier: lists, project sheet, developer sheet, competition ---------- */
+function pstats(p,f){ const pm=[],tk=[],ar=[]; let n=0; const u=p.u;
+  for(let k=0;k<u.length;k+=7){ if(!u[k+2]||!f(u[k+3],u[k])) continue; n++; if(u[k+4]>1000) pm.push(u[k+4]); if(u[k+5]>0) tk.push(u[k+5]*100); if(u[k+1]>0) ar.push(u[k+1]/10); }
+  return {n,pm:median(pm),tk:median(tk),ar:median(ar)}; }
+const isDirect = p => p.stock>0 && (p.f!=="Entrega Inmediata" || p.stock/(p.tot||1)>.2);
+const fase = f => f.replace("Entrega Inmediata","Entr. inm.").replace("En Construcción","Constr.").replace("En Planos","Planos");
+function go(view){ if(state.view && state.view!==view) state.back.push({view:state.view,sel:state.sel,inm:state.inmSel,cands:state.cands,kind:state.candKind,ttl:state.candTitle,hl:state.hl}); state.view=view; }
+function closeDos(){ state.view=null; state.sel=null; state.cands=null; state.hl=null; state.back=[]; state.inmSel=null; state.f.inm=null; clearPt(); render(); focusFilter(); }
+function head(D,t,sub){ const h=el("h2"); h.append(el("span",null,t)); const s=el("span","seg");
+  if(state.back.length){ const b=el("button",null,"← volver"); b.setAttribute("aria-pressed","true"); b.addEventListener("click",()=>{ const v=state.back.pop(); state.view=v.view; state.sel=v.sel; state.inmSel=v.inm; state.cands=v.cands; state.candKind=v.kind; state.candTitle=v.ttl; state.hl=v.hl; render(); }); s.appendChild(b); }
+  const x=el("button",null,"cerrar"); x.addEventListener("click",closeDos); s.appendChild(x); h.appendChild(s); D.appendChild(h); if(sub) D.appendChild(el("div","who2",sub)); }
+function table(cs,rows){ const w=el("div","tw"), t=el("table"), tr=el("tr"); cs.forEach(c=>tr.appendChild(el("th",null,c))); t.appendChild(tr);
+  rows.forEach(r=>{ const tr=el("tr"); r.forEach(c=>{ const td=el("td"); if(c instanceof Node) td.appendChild(c); else td.textContent=c; tr.appendChild(td); }); t.appendChild(tr); }); w.appendChild(t); return w; }
+function bigRow(D,items){ const big=el("div","big"); items.forEach(([l,v])=>{ const d=el("div"); d.append(el("b",null,String(v)),el("span",null,l)); big.appendChild(d); }); D.appendChild(big); }
+function spark(vals,fmt){ const w=el("div"), Y=el("div","years"), YL=el("div","yl"), mx=Math.max(1,...vals); Y.style.height="64px";
+  vals.forEach((v,m)=>{ const d=el("div","yr"); d.title=mlabel(m)+": "+fmt(v); const i=el("i"); i.style.height=(v/mx*100)+"%"; d.appendChild(i); Y.appendChild(d); YL.appendChild(el("span",null,m%6===0?mlabel(m):"")); });
+  w.append(Y,YL); return w; }
+function projCard(i,k){ const p=P[i], c=el("button","card"); c.type="button";
+  c.append(el("span","ix",String(k+1)),el("span","nm",p.n),el("span","rt",p.pm12?fmtS(p.pm12)+"/m²":"sin ventas 12 m"),
+    el("span","sb",title(p.e)+" · "+p.di+" · "+p.f+" · "+(p.ps?p.ps+" pisos · ":"")+fmtN(p.stock)+" en stock de "+fmtN(p.tot)+" · "+fmt1(p.n6/6)+" und/mes"));
+  c.addEventListener("click",()=>select(i,true)); return c; }
+let INM=[];
+function renderDos(){
+  const D=$("dos"), R=$("colR"); D.innerHTML=""; const open=!!state.view; D.hidden=!open; R.classList.toggle("wide",open);
+  R.querySelectorAll(".side").forEach(s=>{ s.hidden=open; });
+  const mid=$("mid"); mid.classList.toggle("full",open); mid.classList.toggle("open",open||state.sheet); $("btnDatos").setAttribute("aria-pressed",String(state.sheet&&!open));
+  $("sheetT").textContent = open ? "Atlas" : "Datos · "+scopeText();
+  if(!open) return;
+  if(state.view==="alerts"){ const mesT=MESL[M%12];
+    head(D,"Alertas","Novedades de "+corte+" frente al corte anterior");
+    D.appendChild(el("div","sec","Proyectos nuevos en la base · "+ALERT.nw.length));
+    ALERT.nw.forEach((a,k)=>{ const p=P[a.i], c=el("button","card"); c.type="button"; const rt=el("span","rt");
+      if(a.b!=null && a.d<=2){ rt.appendChild(el("span","tag","a "+Math.round(a.d*1000)+" m de "+P[a.b].n)); } else rt.textContent=p.di;
+      c.append(el("span","ix",String(k+1)),el("span","nm",p.n),rt,el("span","sb",title(p.e)+" · "+p.di+" · "+p.f+" · "+fmtN(p.tot)+" unidades"+(p.ps?" · "+p.ps+" pisos":"")+(p.ini?" · inicio "+MES[+p.ini.slice(5,7)-1]+" "+p.ini.slice(0,4):"")));
+      c.addEventListener("click",()=>select(a.i,true)); D.appendChild(c); });
+    if(!ALERT.nw.length) D.appendChild(el("div","note","Ningún proyecto nuevo frente al corte anterior."));
+    D.appendChild(el("div","sec","Ventas fuera de rango en "+mesT+" · "+ALERT.out.length));
+    D.appendChild(table(["Proyecto","Dorm.","Área","Cierre m²","Mediana proy.","Desvío"],ALERT.out.slice(0,40).map(o=>{ const p=P[o.i], nm=el("div"), l=el("button","lnk",p.n); l.title=p.n; l.addEventListener("click",()=>select(o.i,true));
+      nm.append(l,el("small",null,p.di+(o.b!=null&&o.d<=1?" · a "+Math.round(o.d*1000)+" m de "+P[o.b].n:""))); const dv=el("span",o.dev>0?"pos":"neg",(o.dev>0?"+":"")+Math.round(o.dev*100)+"%");
+      return [nm,o.dorm,o.area.toFixed(0)+" m²",fmtS(o.pm),fmtS(o.med),dv]; })));
+    D.appendChild(el("div","note","Fuera de rango: venta de "+mesT+" con un cierre por m² 25% o más por encima o por debajo de la mediana de su propio proyecto en los 11 meses previos (con al menos 5 ventas)."+(ALERT.out.length>40?" Se muestran las 40 más alejadas.":"")+" Proyecto nuevo: figura en este corte y no en el anterior."));
+    return; }
+  if(state.view==="cands" && state.candKind==="inm"){
+    head(D,"Inmobiliarias","Las "+state.cands.length+" principales por ventas de los últimos 12 meses · toca una o dime el número");
+    state.cands.forEach((k,ix)=>{ const o=INM.find(x=>x.k===k), c=el("button","card"); c.type="button";
+      c.append(el("span","ix",String(ix+1)),el("span","nm",title(k)),el("span","rt",fmtN(o.n12)+" ventas"),
+        el("span","sb",o.ids.length+" proyectos · "+o.dist.size+" distritos · "+fmtN(o.stock)+" en stock"+(o.pm?" · "+fmtS(o.pm)+"/m²":"")));
+      c.addEventListener("click",()=>say(openInm(k))); D.appendChild(c); });
+  }
+  else if(state.view==="cands"){
+    head(D,"Resultados",state.candTitle+" · toca uno o dime el número");
+    state.cands.forEach((i,k)=>D.appendChild(projCard(i,k)));
+  }
+  else if(state.view==="inm" && state.inmSel){ const o=INM.find(x=>x.k===state.inmSel);
+    head(D,"Inmobiliaria"); D.append(el("h3",null,title(o.k)), el("div","who2","Puesto "+(INM.indexOf(o)+1)+" de "+INM.length+" por ventas de los últimos 12 meses"));
+    bigRow(D,[["proyectos",o.ids.length],["con stock",o.ids.filter(i=>P[i].stock>0).length],["unidades",fmtN(o.tot)],["en stock",fmtN(o.stock)]]);
+    bigRow(D,[["ventas 12 m",fmtN(o.n12)],["und/mes · 6 m",fmt1(o.n6/6)],["S/ m² cierre",fmtS(o.pm)],["ticket",fmtK(o.tk)]]);
+    D.appendChild(el("div","sec","Dónde está"));
+    const byD=new Map(); o.ids.forEach(i=>{ const p=P[i]; let g=byD.get(p.di); if(!g) byD.set(p.di,g={np:0,st:0,n12:0,pm:[]}); g.np++; g.st+=p.stock; g.n12+=p.n12; if(p.pm12) g.pm.push(p.pm12); });
+    D.appendChild(table(["Distrito","Proyectos","Stock","Ventas 12 m","Cierre m²"],[...byD].sort((a,b)=>b[1].np-a[1].np).map(([d,g])=>[d,g.np,fmtN(g.st),fmtN(g.n12),fmtS(median(g.pm))])));
+    D.appendChild(el("div","sec","Sus proyectos · toca uno o dime el número"));
+    state.cands.forEach((i,k)=>D.appendChild(projCard(i,k)));
+    D.appendChild(el("div","note","Solo proyectos con stock o con ventas desde ene-2025. Cierre m² por distrito: mediana de las medianas de cada proyecto."));
+  }
+  else if(state.view==="project" && state.sel!=null){ const p=P[state.sel];
+    head(D,"Ficha de proyecto"); if(p.ev) D.appendChild(el("span","tag","Proyecto propio · datos de Evolta"));
+    D.append(el("h3",null,p.n)); const w=el("div","who2"), lb=el("button","lnk",title(p.e)); lb.style.display="inline"; lb.style.maxWidth="none"; lb.addEventListener("click",()=>say(openInm(p.e))); w.append(lb,document.createTextNode(" · "+(p.a||"")+", "+p.di+" · "+p.se)); D.appendChild(w);
+    const oth=Math.max(0,p.tot-p.vh-p.stock);
+    bigRow(D,[["unidades",fmtN(p.tot)],["vendidas",fmtN(p.vh)],["quedan",fmtN(p.stock)],["pisos",p.ps||"–"]]);
+    const pr=el("div","prog"), pi=el("i"); pi.style.width=(p.tot?p.vh/p.tot*100:0)+"%"; pr.appendChild(pi); D.appendChild(pr);
+    D.appendChild(el("div","note",(p.tot?Math.round(p.vh/p.tot*100):0)+"% vendido."+(p.ev?(p.sep?" "+fmtN(p.sep)+" separadas.":"")+" Unidades, ventas y precios tomados de Evolta al cierre del corte; la competencia viene de CODIP.":oth>0?" "+fmtN(oth)+" unidades no figuran como vendidas ni como stock (separadas u otro estado).":"")));
+    const s6=pstats(p,m=>m>M-6), s12=pstats(p,m=>m>M-12), sA=pstats(p,()=>true), ar=s=>s.ar?s.ar.toFixed(0)+" m²":"–";
+    D.appendChild(el("div","sec","Venta y precio de cierre"));
+    D.appendChild(table(["Periodo","Ventas","Und/mes","S/ m²","Ticket","Área"],[
+      ["Últimos 6 m",fmtN(s6.n),fmt1(s6.n/6),fmtS(s6.pm),fmtK(s6.tk),ar(s6)],
+      ["Últimos 12 m",fmtN(s12.n),fmt1(s12.n/12),fmtS(s12.pm),fmtK(s12.tk),ar(s12)],
+      ["Desde ene-25",fmtN(sA.n),fmt1(sA.n/(M+1)),fmtS(sA.pm),fmtK(sA.tk),ar(sA)]]));
+    D.appendChild(el("div","note","Meses para agotar el stock al ritmo de los últimos 6 meses: "+(s6.n?fmt1(p.stock/(s6.n/6)):"sin ventas recientes")+". La base trae el detalle de ventas desde ene-2025; lo anterior solo como total vendido."));
+    D.appendChild(el("div","sec","Tipologías"));
+    const rows=Object.keys(p.d).sort().map(k=>{ const dd=p.d[k], dn=+k; let st=0; const ls=[], u=p.u; let amin=1e9, amax=0;
+      for(let j=0;j<u.length;j+=7){ if(u[j]!==dn) continue; const a=u[j+1]/10; if(a>0){ amin=Math.min(amin,a); amax=Math.max(amax,a); } if(!u[j+2]){ st++; if(u[j+6]>0&&a>0) ls.push(u[j+6]*100/a); } }
+      const s=pstats(p,(m,d)=>m>M-12&&d===dn);
+      return [dn+" dorm.",fmtN(dd[0]),fmtN(dd[1]),fmtN(st),dd[2]?dd[2].toFixed(0)+" m²":"–",amax?amin.toFixed(0)+"–"+amax.toFixed(0):"–",fmtS(s.pm),ls.length?fmtS(median(ls)):"–",fmtK(s.tk)]; });
+    D.appendChild(table(["Tipo","Und.","Vend.","Stock","Área prom.","Rango m²","Cierre m² 12 m","Lista m² stock","Ticket 12 m"],rows));
+    D.appendChild(el("div","sec","Ventas por mes"));
+    const ser=Array(M+1).fill(0); for(let j=0;j<p.u.length;j+=7) if(p.u[j+2]) ser[p.u[j+3]]++;
+    D.appendChild(spark(ser,v=>fmtN(v)+" ventas"));
+    D.appendChild(el("div","sec","Datos del proyecto"));
+    const dl=el("dl","meta"); [["Fase (CODIP)",p.f],["NSE",p.nse],["Inicio de venta",p.ini?MES[+p.ini.slice(5,7)-1]+" "+p.ini.slice(0,4):"–"],["Entrega",p.ent?MES[p.ent%100-1]+" "+Math.floor(p.ent/100):"–"],["Meses en venta",p.mt||"–"],["Banco",p.b||"–"],["Coordenadas",p.la.toFixed(5)+", "+p.lo.toFixed(5)]]
+      .forEach(([k,v])=>{ dl.append(el("dt",null,k),el("dd",null,String(v))); }); D.appendChild(dl);
+    const b=el("button","btn","Ver su competencia a 1 km"); b.style.marginTop="10px"; b.addEventListener("click",()=>{ say(zone(p.x,p.z,1,state.sel,p.n)); }); D.appendChild(b);
+  }
+  else if(state.view==="zone" && state.pt){ const pt=state.pt, list=pt.list;
+    head(D,"Competencia",list.length+" proyectos a "+pt.r+" km de "+pt.label+" · marca los que quieres comparar");
+    const seg=el("div","seg"); seg.style.marginBottom="8px"; [0.5,1,1.5,2].forEach(r=>{ const b=el("button",null,r+" km"); b.setAttribute("aria-pressed",String(pt.r===r)); b.addEventListener("click",()=>{ say(zone(pt.x,pt.z,r,pt.self,pt.label)); }); seg.appendChild(b); }); D.appendChild(seg);
+    const sel=list.filter(i=>state.picked.has(i)); let st=0,vs=0,vn=0; const pm=[];
+    sel.forEach(i=>{ const p=P[i]; st+=p.stock; if(p.stock>0){ vs+=p.n6/6; vn++; } for(let j=0;j<p.u.length;j+=7) if(p.u[j+2]&&p.u[j+3]>M-12&&p.u[j+4]>1000) pm.push(p.u[j+4]); });
+    bigRow(D,[["marcados",sel.length],["S/ m² cierre 12 m",fmtS(median(pm))],["und/mes por proy.",vn?fmt1(vs/vn):"–"],["stock",fmtN(st)]]);
+    const rows=list.map(i=>{ const p=P[i], cb=el("input"); cb.type="checkbox"; cb.id="cb"+p.i; cb.checked=state.picked.has(i); cb.setAttribute("aria-label","Comparar "+p.n);
+      cb.addEventListener("change",()=>{ if(cb.checked) state.picked.add(i); else state.picked.delete(i); render(); });
+      const nm=el("div"), l=el("button","lnk",p.n); l.title=p.n; l.addEventListener("click",()=>select(i,true)); nm.append(l,el("small",null,title(p.e)+(isDirect(p)?" · directa":"")));
+      return [cb,nm,Math.round(km(p,pt)*1000)+" m",fase(p.f),p.ps||"–",fmtN(p.stock)+"/"+fmtN(p.tot),fmt1(p.n6/6),fmtS(p.pm12),fmtK(p.tk12),p.n6?fmt1(p.stock/(p.n6/6)):"–"]; });
+    D.appendChild(table(["","Proyecto","Dist.","Fase","Pisos","Stock","Und/mes","Cierre m²","Ticket","Meses"],rows));
+    D.appendChild(el("div","note","Directa: en planos o en construcción con stock, o entrega inmediata con más de 20% de stock. Velocidad: últimos 6 meses. Precio y ticket: últimos 12 meses. La fase de CODIP suele ir desfasada."));
+  }
 }
-function select(i,talk){ state.sel=i; const p=P[i]; render(); flyTo(p.x,p.z,Math.min(cam.gr,13)); orb.goal.set(p.x,cols[i].userData.h+1.6,p.z); orb.busy=1; scan([i]);
-  if(talk){ const b=A.proj.get(i); say(p.n+", de "+p.inm+", en "+p.d+". "+(b?fmtN(b.n)+" ventas en el filtro actual, a "+fmtS(median(b.pm))+" por metro cuadrado de mediana.":"Sin ventas en el filtro actual.")); } }
+
+/* ---------- ATLAS: understanding and doing ---------- */
+function focusFilter(){
+  const ids = state.hl ? [...state.hl] : [...A.proj.keys()]; if(!ids.length) return;
+  const narrowed = state.hl||state.f.dist||state.f.inm||state.pt;
+  const xs=ids.map(i=>P[i].x), zs=ids.map(i=>P[i].z), cx=state.pt?state.pt.x:median(xs), cz=state.pt?state.pt.z:median(zs);
+  const spread=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+  flyTo(narrowed?cx:0, narrowed?cz:0, narrowed?Math.max(6,Math.min(55,spread*1.5+5)):42);
+  orb.goal.set(narrowed?cx:0, narrowed?Math.max(5,cam.gr*.24):9, narrowed?cz:0); orb.busy=1.4;
+  scan(narrowed ? ids.slice().sort((a,b)=>P[b].n6-P[a].n6).slice(0,8) : []);
+}
+function projLine(p){ return p.n+", de "+title(p.e)+", en "+p.di+(p.ps?", "+p.ps+" pisos":"")+". "+fmtN(p.tot)+" unidades: "+fmtN(p.vh)+" vendidas y quedan "+fmtN(p.stock)+". "+(p.pm12?"Cierre de los últimos 12 meses: "+fmtS(p.pm12)+" por m², ticket "+fmtK(p.tk12)+". ":"Sin ventas en los últimos 12 meses. ")+"Velocidad de los últimos 6 meses: "+fmt1(p.n6/6)+" unidades al mes."; }
+function select(i,talk){ go("project"); state.sel=i; const p=P[i]; render(); flyTo(p.x,p.z,Math.min(cam.gr,12)); orb.goal.set(p.x,cols[i].userData.h+3.2,p.z); orb.busy=1; scan([i]); if(talk) say(projLine(p)); }
+function showCands(ids,ttl){ go("cands"); state.back=[]; state.cands=ids.slice(0,40); state.candKind="proj"; state.candTitle=ttl; state.hl=new Set(state.cands); state.sel=null; render(); focusFilter();
+  const top=state.cands.slice(0,6).map((i,k)=>(k+1)+") "+P[i].n+(state.f.dist&&state.f.dist.size===1?"":" en "+P[i].di)).join("; ");
+  return "Tengo "+ids.length+" proyectos de "+ttl+": "+top+(ids.length>6?"; y "+(ids.length-6)+" más en la lista":"")+". ¿Cuál abro?"; }
+function showInms(){ clearPt(); state.f.inm=null; state.f.dist=null; go("cands"); state.back=[]; state.cands=INM.slice(0,50).map(o=>o.k); state.candKind="inm"; state.hl=null; state.sel=null; render(); focusFilter();
+  return "Estas son las 50 inmobiliarias con más ventas en los últimos 12 meses. Las cinco primeras: "+INM.slice(0,5).map((o,i)=>(i+1)+") "+title(o.k)+", "+fmtN(o.n12)).join("; ")+". Dime el nombre o el número y te muestro sus proyectos."; }
+function openInm(k){ const o=INM.find(x=>x.k===k); if(!o) return "No encuentro esa inmobiliaria."; clearPt(); state.f.dist=null; state.f.inm=k; go("inm"); state.inmSel=k; state.sel=null;
+  state.cands=o.ids.slice().sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n12-P[a].n12); state.candKind="proj"; state.hl=new Set(o.ids); render(); focusFilter();
+  const ds=[...o.dist].sort((a,b)=>b[1]-a[1]);
+  return title(k)+" tiene "+o.ids.length+" proyectos en "+ds.length+(ds.length===1?" distrito":" distritos")+": "+ds.slice(0,5).map(d=>d[0]+" ("+d[1]+")").join(", ")+(ds.length>5?" y otros":"")+". "+fmtN(o.stock)+" unidades en stock, "+fmtN(o.n12)+" ventas en los últimos 12 meses"+(o.pm?" y un cierre mediano de "+fmtS(o.pm)+" por m²":"")+". Dime cuál proyecto abro."; }
+let ALERT={nw:[],out:[]};
+function buildAlerts(){
+  const ddp=[]; P.forEach((p,i)=>{ if(p.e==="DESARROLLADORA"&&p.stock>0) ddp.push(i); });
+  const near=(p,self)=>{ let b=null,d=1e9; ddp.forEach(i=>{ if(i===self) return; const k=Math.hypot(p.x-P[i].x,p.z-P[i].z); if(k<d){ d=k; b=i; } }); return {d,b}; };
+  ALERT={nw:[],out:[]};
+  P.forEach((p,i)=>{ const n=near(p,i); if(p.nw) ALERT.nw.push({i,d:n.d,b:n.b});
+    const ref=[], u=p.u; for(let k=0;k<u.length;k+=7) if(u[k+2]&&u[k+3]>M-12&&u[k+3]<M&&u[k+4]>1000) ref.push(u[k+4]);
+    if(ref.length<5) return; const med=median(ref);
+    for(let k=0;k<u.length;k+=7) if(u[k+2]&&u[k+3]===M&&u[k+4]>1000){ const dev=u[k+4]/med-1; if(Math.abs(dev)>=.25) ALERT.out.push({i,dev,pm:u[k+4],med,dorm:u[k],area:u[k+1]/10,d:n.d,b:n.b}); } });
+  ALERT.nw.sort((a,b)=>a.d-b.d); ALERT.out.sort((a,b)=>(a.d>1)-(b.d>1)||Math.abs(b.dev)-Math.abs(a.dev));
+  $("btnAl").textContent="Alertas · "+(ALERT.nw.length+ALERT.out.length);
+}
+function showAlerts(){ clearPt(); state.f.inm=null; state.f.dist=null; go("alerts"); state.back=[]; state.sel=null; state.cands=null; state.hl=new Set(ALERT.nw.map(a=>a.i)); render(); focusFilter();
+  const c1=ALERT.nw.filter(a=>a.d<=1), o1=ALERT.out.filter(o=>o.d<=1);
+  return "En "+corte+" entraron "+ALERT.nw.length+" proyectos nuevos a la base"+(c1.length?"; "+c1.length+" están a menos de 1 km de un proyecto de Desarrolladora: "+c1.slice(0,4).map(a=>P[a.i].n+", a "+Math.round(a.d*1000)+" m de "+P[a.b].n).join("; "):"; ninguno a menos de 1 km de un proyecto de Desarrolladora")+". Además hay "+ALERT.out.length+" ventas fuera de rango en el mes"+(o1.length?", "+o1.length+" de ellas en proyectos a menos de 1 km de los nuestros":"")+". Los nuevos están resaltados en el mapa."; }
+function clearPt(){ state.pt=null; state.picked=null; pin.visible=false; }
+function zone(x,z,r,self,label){
+  state.f.dist=null; state.f.inm=null; state.hl=null; state.sel=null; go("zone");
+  const pt={x,z,r,self,label}; const list=[]; P.forEach((p,i)=>{ if(i!==self && Math.hypot(p.x-x,p.z-z)<=r) list.push(i); });
+  list.sort((a,b)=>km(P[a],pt)-km(P[b],pt)); pt.list=list; state.pt=pt; state.picked=new Set(list.filter(i=>isDirect(P[i])));
+  pin.visible=true; pin.position.set(x,0,z); pin.ring.scale.setScalar(r); pin.disc.scale.setScalar(r);
+  render(); flyTo(x,z,Math.max(7,r*7)); orb.goal.set(x,5,z); orb.busy=1.5; scan(list.slice(0,8));
+  if(!list.length) return "No encuentro proyectos del CODIP a "+r+" km de "+label+". Prueba con un radio de 2 km.";
+  const dir=[...state.picked]; let vs=0,vn=0; const pm=[]; dir.forEach(i=>{ const p=P[i]; vs+=p.n6/6; vn++; if(p.pm12) pm.push(p.pm12); });
+  return "A "+r+" km de "+label+" hay "+list.length+" proyectos; "+dir.length+" son competencia directa"+(dir.length?", con "+fmt1(vs/vn)+" unidades al mes por proyecto y un cierre mediano de "+fmtS(median(pm))+" por m²":"")+". Los más cercanos: "+list.slice(0,4).map(i=>P[i].n+" a "+Math.round(km(P[i],pt)*1000)+" m").join("; ")+". Marca en la lista los que quieres comparar o toca uno para ver su ficha."; }
 
 let IDX={d:[],inm:[],n:[]};
+const STOP=/\b(inmobiliaria|inmobiliario|inmobiliarios|grupo|asociados|constructora|inversiones|desarrollo|desarrollos|sac|sa|peru|del|de|la|el|los|las|y)\b/g;
 function buildIndex(){
-  const stop=/\b(inmobiliaria|inmobiliario|grupo|asociados|constructora|sac|del|de|la|el|los|las)\b/g;
-  const dset=[...new Set(P.map(p=>p.d))], iset=[...new Set(P.map(p=>p.inm))];
-  IDX.d=dset.map(d=>{ const n=norm(d), w=n.split(" "), al=[n]; if(w.length>1){ const lastW=w[w.length-1]; if(lastW.length>4 && dset.filter(x=>norm(x).endsWith(lastW)).length===1) al.push(lastW); } return {k:d,al}; });
-  IDX.inm=iset.map(k=>({k,al:[norm(k),norm(k).replace(stop,"").replace(/\s+/g," ").trim()].filter(a=>a.length>=4)}));
-  IDX.n=P.map((p,i)=>({k:i,al:[norm(p.n)].filter(a=>a.length>=5)}));
+  const dset=[...new Set(P.map(p=>p.di))], iset=[...new Set(P.map(p=>p.e))];
+  IDX.d=dset.map(d=>{ const n=norm(d), w=n.split(" "), al=[n]; if(w.length>1){ const lw=w[w.length-1]; if(lw.length>4 && dset.filter(x=>norm(x).endsWith(lw)).length===1) al.push(lw); } return {k:d,al}; });
+  const dal=new Set(IDX.d.flatMap(e=>e.al)), first=new Map(); iset.forEach(k=>{ const w=norm(k).replace(STOP,"").trim().split(" ")[0]; first.set(w,(first.get(w)||0)+1); });
+  IDX.inm=iset.map(k=>{ const n=norm(k), s=n.replace(STOP,"").replace(/\s+/g," ").trim(), w=s.split(" ")[0], al=[n,s]; if(w.length>=5 && first.get(w)===1) al.push(w);
+    return {k,al:[...new Set(al)].filter(a=>a.length>=3 && !dal.has(a)).sort((a,b)=>b.length-a.length)}; });
+  const ial=new Set(IDX.inm.flatMap(e=>e.al));
+  IDX.n=P.map((p,i)=>({k:i,al:[norm(p.n)].filter(a=>a.length>=5 && !dal.has(a) && !ial.has(a))}));
+  const m=new Map(); P.forEach((p,i)=>{ let o=m.get(p.e); if(!o) m.set(p.e,o={k:p.e,ids:[],dist:new Map(),tot:0,stock:0,n12:0,n6:0,pm:[],tk:[]}); o.ids.push(i); o.dist.set(p.di,(o.dist.get(p.di)||0)+1); o.tot+=p.tot; o.stock+=p.stock; o.n12+=p.n12; o.n6+=p.n6;
+    for(let j=0;j<p.u.length;j+=7) if(p.u[j+2]&&p.u[j+3]>M-12){ if(p.u[j+4]>1000) o.pm.push(p.u[j+4]); if(p.u[j+5]>0) o.tk.push(p.u[j+5]*100); } });
+  INM=[...m.values()].map(o=>{ o.pm=median(o.pm); o.tk=median(o.tk); return o; }).sort((a,b)=>b.n12-a.n12||b.stock-a.stock);
 }
-function findAll(list,t){ const out=[]; for(const e of list){ let pos=-1; for(const a of e.al){ const m=(" "+t+" ").indexOf(" "+a+" "); if(m>=0){ pos=m; break; } } if(pos>=0) out.push({k:e.k,pos}); } return out.sort((a,b)=>a.pos-b.pos); }
-function statLine(name,b){ return name+": "+fmtN(b.n)+" ventas, "+fmtS(median(b.pm))+" por m², ticket "+fmtK(median(b.tk))+", "+(b.ar.length?median(b.ar).toFixed(0):"–")+" m²"; }
+function findAll(list,t){ const out=[], T=" "+t+" "; for(const e of list){ for(const a of e.al){ const m=T.indexOf(" "+a+" "); if(m>=0){ out.push({k:e.k,pos:m,len:a.length}); break; } } } return out.sort((a,b)=>b.len-a.len||a.pos-b.pos); }
+function statLine(name,b){ return name+": "+fmtN(b.n)+" ventas, "+fmtS(median(b.pm))+" por m², ticket "+fmtK(median(b.tk))+", "+fmtN(b.st)+" en stock"; }
+const ORD={primero:1,primer:1,primera:1,uno:1,segundo:2,segunda:2,dos:2,tercero:3,tercer:3,tercera:3,tres:3,cuarto:4,cuarta:4,cuatro:4,quinto:5,quinta:5,cinco:5,sexto:6,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+function setPer(k){ state.perKey=k; state.per = k==="6"?[M-5,M] : k==="12"?[M-11,M] : k==="2025"?[0,11] : k==="2026"?[12,M] : [0,M]; setPressed($("segPer"),"per",k); }
+function resetAll(){ state.f={dist:null,inm:null,dorms:null}; clearPt(); state.sel=null; state.view=null; state.cands=null; state.hl=null; state.back=[]; state.inmSel=null; state.dim="d"; setMetric("pisos"); setPer("12"); setPressed($("segDim"),"dim","d"); }
 
 function rules(text){
-  const t=norm(text), f=state.f; let did=false; const said=[];
-  if(/\b(ayuda|que puedes|que sabes)\b/.test(t)) return "Puedo filtrar por distrito, inmobiliaria, dormitorios o años; comparar dos distritos; buscar el proyecto más caro, más barato o más vendido; armar rankings; y cambiar qué mide la altura de las columnas. Por ejemplo: “compara Surco vs San Borja en 2025”.";
-  if(/\b(vista general|reinicia|reset|limpia|quita (los )?filtros|toda lima|todo el mercado|inicio)\b/.test(t)){ f.dist=f.inm=f.dorms=f.y0=f.y1=null; state.sel=null; state.metric="ventas"; state.dim="d"; setPressed($("segMet"),"met","ventas"); setPressed($("segDim"),"dim","d"); render(); focusFilter();
-    return "Vista general. "+fmtN(A.all.n)+" ventas en "+fmtN(A.proj.size)+" proyectos, con una mediana de "+fmtS(median(A.all.pm))+" por metro cuadrado."; }
-  // metric
-  let met=null;
-  if(/\b(precio|m2|metro cuadrado|caro|barato)\b/.test(t)) met="pm2"; else if(/\bticket\b/.test(t)) met="ticket"; else if(/\b(area|areas|metraje|tamano)\b/.test(t)) met="area"; else if(/\b(ventas|vendido|vendidos|unidades|velocidad)\b/.test(t)) met="ventas";
-  // filters
-  const ds=findAll(IDX.d,t), ins=findAll(IDX.inm,t), cmp=/\b(vs|versus|contra|compara|comparar|comparame)\b/.test(t);
-  const ym=[...t.matchAll(/\b(20[1-3]\d)\b/g)].map(m=>+m[1]);
-  if(ym.length){ if(ym.length>=2){ f.y0=Math.min(...ym); f.y1=Math.max(...ym); } else if(/\bdesde\b/.test(t)){ f.y0=ym[0]; f.y1=null; } else if(/\bhasta\b/.test(t)){ f.y1=ym[0]; f.y0=null; } else f.y0=f.y1=ym[0]; did=true; }
+  const t=norm(text), f=state.f; let did=false;
+  if(/\b(ayuda|que puedes|que sabes)\b/.test(t)) return "Puedo buscar proyectos por inmobiliaria, distrito o nombre y abrir su ficha; mostrarte todo lo de una inmobiliaria; armar la competencia alrededor de una coordenada o de un proyecto; comparar distritos; rankear por pisos, ventas, stock, precio o ticket; y cambiar el periodo. Por ejemplo: “proyectos de Abril en Jesús María” o “-12.0931, -77.0465 a 1.5 km”.";
+  if(/\b(vista general|reinicia|reset|limpia|quita (los )?filtros|toda lima|todo lima|todo el mercado|inicio)\b/.test(t)){ resetAll(); render(); focusFilter();
+    return "Vista general al corte de "+corte+". En los últimos 12 meses: "+fmtN(A.all.n)+" ventas en "+fmtN(A.proj.size)+" proyectos, cierre mediano de "+fmtS(median(A.all.pm))+" por m² y "+fmtN(A.all.st)+" unidades en stock."; }
+  if(/\b(alertas?|novedades|proyectos nuevos|nuevos proyectos|competidores nuevos|nuevos competidores|outliers?|fuera de rango|atipicas?)\b/.test(t)) return showAlerts();
+  if(state.cands && (state.view==="cands"||state.view==="inm")){ const m=t.match(/^(?:el |la |numero |opcion |abre |abreme |muestrame |ver |dame )*(?:el |la |numero )?(\d{1,2}|[a-z]+)$/); const n=m ? (+m[1]||ORD[m[1]]) : 0;
+    if(n>=1 && n<=state.cands.length){ const c=state.cands[n-1]; if(state.candKind==="inm"&&state.view==="cands") return openInm(c); select(c,false); return projLine(P[c]); } }
+  const cm=text.replace(/,(?=\d{3,})/g,".").match(/(-?\d{1,2}\.\d{3,})[\s,;]+(-?\d{1,2}\.\d{3,})/);
+  const rm=t.match(/\b(\d+(?: \d+)?) ?(km|kilometros?|metros|m)\b/); let rad=null; if(rm){ const v=parseFloat(rm[1].replace(" ",".")); rad=/^k/.test(rm[2])?v:v/1000; rad=Math.max(.2,Math.min(5,rad)); }
+  if(cm){ let la=+cm[1], lo=+cm[2]; if(Math.abs(la)>Math.abs(lo)){ const x=la; la=lo; lo=x; } if(la>0) la=-la; if(lo>0) lo=-lo;
+    if(la<-11.5&&la>-12.7&&lo<-76.5&&lo>-77.4){ const [x,z]=toXZ(la,lo); state.back=[]; state.view=null; return zone(x,z,rad||1,null,la.toFixed(4)+", "+lo.toFixed(4)); }
+    return "Esa coordenada cae fuera de Lima y Callao. La necesito como latitud, longitud; por ejemplo -12.0931, -77.0465."; }
+  const ns=findAll(IDX.n,t), ins=findAll(IDX.inm,t);
+  if(/\b(competencia|competidores|alrededor|cerca de|a la redonda|zona de influencia)\b/.test(t)){
+    if(ns.length){ const p=P[ns[0].k]; return zone(p.x,p.z,rad||1,ns[0].k,p.n); }
+    if(state.sel!=null && t.split(" ").length<=6){ const p=P[state.sel]; return zone(p.x,p.z,rad||1,state.sel,p.n); }
+    if(state.pt && rad) return zone(state.pt.x,state.pt.z,rad,state.pt.self,state.pt.label);
+    const qs=search(t.replace(/\b(competencia|competidores|alrededor|cerca|redonda|zona|influencia|a|de|del|la|el|proyecto|\d+|km|kilometros?|metros)\b/g," ")); if(qs.length===1){ const p=P[qs[0]]; return zone(p.x,p.z,rad||1,qs[0],p.n); }
+    if(qs.length>1 && qs.length<=40) return showCands(qs,"esa búsqueda").replace("¿Cuál abro?","Abre uno y pídeme su competencia.");
+    return "Dime de qué proyecto o punto. Puedes darme el nombre del proyecto, una coordenada como -12.0931, -77.0465, o hacer doble clic en el mapa."; }
+  if(state.pt && rad && t.split(" ").length<=5) return zone(state.pt.x,state.pt.z,rad,state.pt.self,state.pt.label);
+  if(!ins.length && /\b(inmobiliarias|desarrolladoras)\b/.test(t) && !/\b(top \d|por|ranking)\b/.test(t.replace("top 50",""))) return showInms();
+  if(/\b(6 meses|seis meses|semestre|l6m)\b/.test(t)){ setPer("6"); did=true; } else if(/\b(12 meses|doce meses|ultimo ano|l12m)\b/.test(t)){ setPer("12"); did=true; }
+  else if(/\b(todo el periodo|desde 2025|historico|toda la base)\b/.test(t)){ setPer("all"); did=true; } else if(/\b2025\b/.test(t)){ setPer("2025"); did=true; } else if(/\b2026\b/.test(t)){ setPer("2026"); did=true; }
   const dm=t.match(/\b([1-5]) ?(d|dorm|dorms|dormitorio|dormitorios|habitaciones)\b/); if(dm){ f.dorms=Math.min(4,+dm[1]); did=true; }
-  if(ins.length){ f.inm=ins[0].k; did=true; }
-  if(ds.length){ f.dist=new Set(ds.slice(0,cmp?4:1).map(d=>d.k)); did=true; }
-  else if(/\b(toda lima|todos los distritos)\b/.test(t)){ f.dist=null; did=true; }
-  if(did) state.sel=null;
-  // ranking dimension
+  let met=null;
+  if(/\b(precio|m2|metro cuadrado|caro|barato)\b/.test(t)) met="pm2"; else if(/\bticket\b/.test(t)) met="ticket"; else if(/\b(pisos|altura|alto|altos)\b/.test(t)) met="pisos"; else if(/\b(stock|quedan|disponibles|inventario|oferta)\b/.test(t)) met="stock"; else if(/\b(area|areas|metraje|tamano)\b/.test(t)) met="area"; else if(/\b(ventas|vendido|vendidos|unidades|velocidad)\b/.test(t)) met="ventas";
+  const ds=findAll(IDX.d,t).sort((a,b)=>a.pos-b.pos), cmp=/\b(vs|versus|contra|compara|comparar|comparame)\b/.test(t);
+  const want=/\b(busca|buscame|buscar|encuentra|proyecto|proyectos|cuales|que tiene|que hay|lista|listame|muestrame los)\b/.test(t);
   const top=/\b(top|ranking|mejores|principales|lideres)\b/.test(t);
-  let dim=null; if(/\binmobiliarias|desarrolladoras|empresas\b/.test(t)) dim="inm"; else if(/\bproyectos\b/.test(t)) dim="n"; else if(/\bdistritos|zonas\b/.test(t)) dim="d";
+  const sup = /\bmas (caro|costoso)\b/.test(t) ? ["pm2",1] : /\bmas (barato|economico)\b/.test(t) ? ["pm2",-1] : /\bmas (alto|pisos)\b/.test(t) ? ["pisos",1] : /\bmas vendid[oa]s?\b|\bque mas vende\b|\blider\b/.test(t) ? ["ventas",1] : /\bmas stock\b/.test(t) ? ["stock",1] : null;
+  if(ns.length && !ins.length && !cmp && !top && !sup){ const same=ns.filter(x=>x.len===ns[0].len).map(x=>x.k), nd=ds.length?same.filter(i=>P[i].di===ds[0].k):same, pk=nd.length?nd:same;
+    if(pk.length===1){ state.hl=null; state.back=[]; state.view=null; select(pk[0],false); return projLine(P[pk[0]]); }
+    return showCands(pk,"nombre “"+P[pk[0]].n+"”"); }
+  if(ins.length || ds.length){ clearPt(); state.sel=null; state.view=null; state.cands=null; state.hl=null; state.back=[]; state.inmSel=null; if(!ins.length) f.inm=null; }
+  if(ins.length && !ds.length && !cmp && !top && !sup && !met) return openInm(ins[0].k);
+  if(ins.length){ f.inm=ins[0].k; did=true; }
+  if(ds.length){ f.dist=new Set(ds.slice(0,cmp?4:1).map(d=>d.k)); did=true; } else if(ins.length) f.dist=null;
+  let dim=null; if(/\b(inmobiliarias|desarrolladoras|empresas)\b/.test(t)) dim="inm"; else if(/\bproyectos\b/.test(t)&&top) dim="n"; else if(/\b(distritos|zonas)\b/.test(t)) dim="d";
   if(dim){ state.dim=dim; setPressed($("segDim"),"dim",dim); did=true; }
-  const sup = /\bmas (caro|costoso)\b/.test(t) ? ["pm2",1] : /\bmas (barato|economico)\b/.test(t) ? ["pm2",-1] : /\bmas vendid[oa]s?\b|\bque mas vende\b|\blider\b/.test(t) ? ["ventas",1] : null;
-  if(met && (top||dim||/\b(altura|por|muestra|ver|mide|cambia)\b/.test(t)||sup)){ state.metric=sup?sup[0]:met; setPressed($("segMet"),"met",state.metric); did=true; }
-  if(!did && !sup) return null;
+  if(sup){ setMetric(sup[0]); } else if(met && (top||dim||/\b(altura|por|muestra|ver|mide|cambia)\b/.test(t))){ setMetric(met); did=true; }
+  if(!did && !sup){
+    const qs=search(t.replace(/\b(busca|buscame|buscar|encuentra|proyecto|proyectos|el|la|los|las|de|del|en|que|esta|estan|un|una|me|por favor|muestrame|abre|abreme|ficha|quiero|ver|inmobiliaria)\b/g," "));
+    if(qs.length===1){ state.hl=null; state.back=[]; state.view=null; select(qs[0],false); return projLine(P[qs[0]]); }
+    if(qs.length>1 && qs.length<=40) return showCands(qs,"“"+text.trim()+"”");
+    return null; }
+  if((top||dim||cmp) && state.view){ state.view=null; state.sel=null; state.back=[]; state.hl=null; }
   render();
-  if(!A.all.n){ return "No hay ventas con ese filtro ("+scopeText()+"). Prueba ampliar los años o quitar un filtro."; }
-  if(sup){
-    const what = dim==="inm"?"inm": dim==="d"?"d":"n";
-    const list=rankList(what,sup[0],minN()); if(sup[1]<0) list.reverse(); const r=list[0];
-    if(r){ if(what==="n"){ select(r.k,false); } else focusFilter();
-      return (what==="n"?"El proyecto":what==="inm"?"La inmobiliaria":"El distrito")+" "+(sup[0]==="ventas"?"con más ventas":sup[1]>0?"más caro":"más barato")+" en "+scopeText()+" es "+r.name+": "+fmtMet(r.v,sup[0])+(sup[0]==="pm2"?" por m²":" ventas")+" ("+fmtN(r.n)+" ventas"+(sup[0]==="pm2"&&minN()>1?", entre los que tienen al menos "+minN():"")+")."; }
-  }
+  if(!A.proj.size) return "No encuentro nada con ese filtro ("+scopeText()+").";
+  if(sup){ const what = dim==="inm"?"inm": dim==="d"?"d":"n", list=rankList(what,sup[0],minN()); if(sup[1]<0) list.reverse(); const r=list[0];
+    if(r){ if(what==="n") select(r.k,false); else focusFilter();
+      return (what==="n"?"El proyecto":what==="inm"?"La inmobiliaria":"El distrito")+" "+(sup[0]==="ventas"?"con más ventas":sup[0]==="stock"?"con más stock":sup[0]==="pisos"?"más alto":sup[1]>0?"más caro":"más barato")+" en "+scopeText()+(sup[0]==="pisos"?"":", "+perText()+",")+" es "+r.name+": "+fmtMet(r.v,sup[0])+(sup[0]==="pm2"?" por m²":"")+(sup[0]==="pisos"?"":" ("+fmtN(r.n)+" ventas"+(sup[0]==="pm2"&&minN()>1?"; solo cuento los que tienen al menos "+minN():"")+")")+"."; } }
+  if((ins.length || (ds.length && want)) && !cmp && !top){ const ids=[...A.proj.keys()].sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n6-P[a].n6);
+    const ttl=(ins.length?title(f.inm):"")+(ins.length&&f.dist?" en ":"")+(f.dist?[...f.dist][0]:"");
+    if(ids.length===1){ select(ids[0],false); return "Solo encuentro uno. "+projLine(P[ids[0]]); }
+    return showCands(ids,ttl); }
   focusFilter();
-  if(cmp && f.dist && f.dist.size>1){ const parts=[...f.dist].map(d=>A.dist.get(d)?statLine(d,A.dist.get(d)):d+": sin ventas");
-    const two=[...f.dist].map(d=>A.dist.get(d)).filter(Boolean); if(two.length===2){ const a=median(two[0].pm), b=median(two[1].pm); parts.push("Diferencia de precio: "+(a>b?"+":"")+((a/b-1)*100).toFixed(1)+"% el primero sobre el segundo"); }
-    return parts.join(". ")+"."; }
-  if(top||dim){ const rk=rankList(state.dim,state.metric,minN()).slice(0,5); return "Top "+rk.length+" "+({d:"distritos",inm:"inmobiliarias",n:"proyectos"}[state.dim])+" por "+MET[state.metric].lb.toLowerCase()+" en "+scopeText()+": "+rk.map((r,i)=>(i+1)+") "+r.name+", "+fmtMet(r.v,state.metric)).join("; ")+"."; }
-  if(met && !ds.length && !ins.length && !ym.length && !dm) return "Listo. La altura de las columnas ahora mide "+MET[state.metric].lb.toLowerCase()+"; el color sigue siendo el precio por m².";
+  if(cmp && f.dist && f.dist.size>1){ const parts=[...f.dist].map(d=>A.dist.get(d)?statLine(d,A.dist.get(d)):d+": sin datos"), two=[...f.dist].map(d=>A.dist.get(d)).filter(Boolean);
+    if(two.length===2){ const a=median(two[0].pm), b=median(two[1].pm); if(a&&b) parts.push("El primero cierra "+Math.abs((a/b-1)*100).toFixed(1)+"% "+(a>b?"por encima":"por debajo")+" del segundo"); }
+    return parts.join(". ")+". Periodo: "+perText()+"."; }
+  if(top||dim){ const rk=rankList(state.dim,state.metric,minN()).slice(0,5); return "Top "+rk.length+" "+({d:"distritos",inm:"inmobiliarias",n:"proyectos"}[state.dim])+" por "+MET[state.metric].lb.toLowerCase()+" en "+scopeText()+", "+perText()+": "+rk.map((r,i)=>(i+1)+") "+r.name+", "+fmtMet(r.v,state.metric)).join("; ")+"."; }
+  if(met && !ds.length && !ins.length && !dm) return "Listo. La altura de los edificios ahora mide "+MET[state.metric].lb.toLowerCase()+"; el color sigue siendo el precio de cierre por m².";
   const lead=rankList("n","ventas",1)[0];
-  return statLine(scopeText(),A.all)+", en "+fmtN(A.proj.size)+" proyectos."+(lead?" El que más vende es "+lead.name+" con "+fmtN(lead.n)+".":"");
+  return statLine(scopeText(),A.all)+", en "+fmtN(A.proj.size)+" proyectos ("+perText()+")."+(lead?" El que más vende es "+lead.name+" con "+fmtN(lead.n)+".":"");
 }
+function search(q){ const tk=norm(q).split(" ").filter(w=>w.length>=3||/^\d+$/.test(w)); if(!tk.length) return []; const out=[];
+  P.forEach((p,i)=>{ if(tk.every(w=>p.key.includes(w))) out.push(i); }); return out.sort((a,b)=>(P[b].stock>0)-(P[a].stock>0)||P[b].n6-P[a].n6); }
 
-let sample=null, tts=null, dict=null, voice=false, busy=false;
+let sample=null, tts=null, dict=null, voice=false, busy=false, voz="rounded";
+const VOCES=[["rounded","Voz 1"],["buttery","Voz 2"],["glassy","Voz 3"],["airy","Voz 4"]];
+try{ const v=localStorage.getItem("atlas-voz"); if(v && VOCES.some(x=>x[0]===v)) voz=v; }catch(e){}
+VOCES.forEach(([k,l])=>{ const o=el("option",null,l); o.value=k; if(k===voz) o.selected=true; $("selVoz").appendChild(o); });
+function maleVoice(){ try{ const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)); return vs.find(v=>/jorge|diego|pablo|carlos|juan|enrique|alvaro|raul|male|hombre/i.test(v.name)) || vs[0] || null; }catch(e){ return null; } }
 async function askClaude(text){
-  const dist=rankList("d","ventas",1).slice(0,25).map(r=>r.name+"|"+r.n+"|"+Math.round(median(A.dist.get(r.k).pm))).join("\n");
-  const inm=rankList("inm","ventas",1).slice(0,25).map(r=>r.name+"|"+r.n+"|"+Math.round(median(A.inm.get(r.k).pm))).join("\n");
-  const yrs=[...A.yr.keys()].sort().map(y=>y+"|"+A.yr.get(y).n+"|"+Math.round(median(A.yr.get(y).pm))).join("\n");
-  const prompt="Eres ORBE, el asistente de una sala de datos del mercado inmobiliario de Lima (base CODIP: ventas de departamentos por proyecto). Respondes en español, breve y directo, y puedes mover la visualización con acciones.\n"+
-  (isSample?"AVISO: la base cargada es una muestra parcial y no representativa del mercado; dilo si das conclusiones de mercado.\n":"")+
-  "Filtro actual: "+scopeText()+". Totales del filtro: "+statLine("total",A.all)+", "+A.proj.size+" proyectos.\n"+
-  "Distritos (nombre|ventas|S/ m2 mediana):\n"+dist+"\nInmobiliarias (nombre|ventas|S/ m2 mediana):\n"+inm+"\nAños (año|ventas|S/ m2 mediana):\n"+yrs+"\n\n"+
+  const dist=rankList("d","ventas",1).slice(0,30).map(r=>r.name+"|"+r.n+"|"+Math.round(median(A.dist.get(r.k).pm))+"|"+A.dist.get(r.k).st).join("\n");
+  const inm=rankList("inm","ventas",1).slice(0,30).map(r=>r.k+"|"+r.n+"|"+Math.round(median(A.inm.get(r.k).pm))+"|"+A.inm.get(r.k).st).join("\n");
+  const prompt="Eres Atlas, el asistente de una sala de datos del mercado de departamentos de Lima (base CODIP/ASEI al corte de "+corte+", ventas desde ene-2025 y stock). Respondes en español, breve y directo, y puedes mover la visualización con acciones.\n"+
+  "Filtro actual: "+scopeText()+" · periodo: "+perText()+". Totales: "+statLine("total",A.all)+", "+A.proj.size+" proyectos.\n"+
+  "Distritos (nombre|ventas|S/ m2 mediana de cierre|stock):\n"+dist+"\nInmobiliarias (nombre|ventas|S/ m2|stock):\n"+inm+"\n\n"+
   "Usa solo estas cifras; no inventes números. Devuelve SOLO un JSON: {\"say\": string (máx. 70 palabras), \"actions\": [ ... ]}. Acciones posibles, todas opcionales:\n"+
-  "{\"type\":\"filter\",\"distritos\":[nombres exactos],\"inmobiliaria\":nombre exacto,\"dorms\":1-4,\"y0\":año,\"y1\":año}\n{\"type\":\"metric\",\"metric\":\"ventas\"|\"pm2\"|\"ticket\"|\"area\"}\n{\"type\":\"rank\",\"dim\":\"d\"|\"inm\"|\"n\"}\n{\"type\":\"reset\"}\n\nPedido del usuario: "+text;
-  const r=await sample.json(prompt,{modelTier:"quick",cache:false});
-  const f=state.f;
+  "{\"type\":\"filter\",\"distritos\":[nombres exactos],\"dorms\":1-4}\n{\"type\":\"developer\",\"name\":nombre exacto de inmobiliaria}\n{\"type\":\"period\",\"key\":\"6\"|\"12\"|\"2025\"|\"2026\"|\"all\"}\n{\"type\":\"metric\",\"metric\":\"pisos\"|\"ventas\"|\"stock\"|\"pm2\"|\"ticket\"}\n{\"type\":\"rank\",\"dim\":\"d\"|\"inm\"|\"n\"}\n{\"type\":\"search\",\"text\":\"palabras del nombre, dirección o inmobiliaria de un proyecto\"}\n{\"type\":\"reset\"}\n\nPedido del usuario: "+text;
+  const r=await sample.json(prompt,{modelTier:"quick",cache:false}); const f=state.f; let found=null, dev=null;
   for(const a of (r&&Array.isArray(r.actions)?r.actions:[])){
-    if(a.type==="reset"){ f.dist=f.inm=f.dorms=f.y0=f.y1=null; state.sel=null; }
-    if(a.type==="filter"){ if(Array.isArray(a.distritos)){ const ok=a.distritos.filter(d=>P.some(p=>p.d===d)); f.dist=ok.length?new Set(ok):null; }
-      if(typeof a.inmobiliaria==="string" && P.some(p=>p.inm===a.inmobiliaria)) f.inm=a.inmobiliaria;
-      if(a.dorms>=1&&a.dorms<=4) f.dorms=a.dorms|0; if(a.y0>2000) f.y0=a.y0|0; if(a.y1>2000) f.y1=a.y1|0; }
-    if(a.type==="metric" && MET[a.metric]){ state.metric=a.metric; setPressed($("segMet"),"met",a.metric); }
+    if(a.type==="reset") resetAll();
+    if(a.type==="filter"){ if(Array.isArray(a.distritos)){ const ok=a.distritos.filter(d=>P.some(p=>p.di===d)); f.dist=ok.length?new Set(ok):null; } if(a.dorms>=1&&a.dorms<=4) f.dorms=a.dorms|0; }
+    if(a.type==="developer" && INM.some(o=>o.k===a.name)) dev=a.name;
+    if(a.type==="period" && ["6","12","2025","2026","all"].includes(String(a.key))) setPer(String(a.key));
+    if(a.type==="metric" && MET[a.metric]) setMetric(a.metric);
     if(a.type==="rank" && ["d","inm","n"].includes(a.dim)){ state.dim=a.dim; setPressed($("segDim"),"dim",a.dim); }
+    if(a.type==="search" && typeof a.text==="string"){ const qs=search(a.text); if(qs.length) found=qs; }
   }
+  if(dev) return openInm(dev);
+  if(found){ if(found.length===1){ select(found[0],false); return projLine(P[found[0]]); } return showCands(found,"esa búsqueda"); }
   render(); focusFilter();
   return r&&typeof r.say==="string"&&r.say ? r.say : "Hecho.";
 }
 let typer=0;
-function say(text){
-  const el=$("say"); clearInterval(typer); orb.talk=Math.min(9,2+text.length*.05);
-  if(reduce){ el.textContent=text; } else { let i=0; el.textContent=""; typer=setInterval(()=>{ i+=3; el.textContent=text.slice(0,i); if(i>=text.length) clearInterval(typer); },16); }
-  if(voice){ const spoken=text.replace(/S\/ /g,"").slice(0,1900);
-    if(tts) tts.speak(spoken,{language:"es"}).catch(()=>{});
-    else try{ const u=new SpeechSynthesisUtterance(spoken); u.lang="es-PE"; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function say(text){ if(!text) return;
+  const e=$("say"); clearInterval(typer); orb.talk=Math.min(10,2+text.length*.05);
+  if(reduce){ e.textContent=text; } else { let i=0; e.textContent=""; typer=setInterval(()=>{ i+=4; e.textContent=text.slice(0,i); if(i>=text.length) clearInterval(typer); },16); }
+  if(voice){ const spoken=text.replace(/S\/ /g,"").replace(/\bm²/g,"metro cuadrado").slice(0,1900);
+    if(tts) tts.speak(spoken,{language:"es",voice:voz}).catch(()=>{});
+    else try{ const u=new SpeechSynthesisUtterance(spoken); u.lang="es-PE"; const mv=maleVoice(); if(mv) u.voice=mv; u.pitch=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(err){} }
 }
-async function run(text,quiet){
-  text=String(text||"").trim(); if(!text||busy) return; orb.busy=1.2;
+async function run(text){
+  text=String(text||"").trim(); if(!text||busy||!P.length) return; orb.busy=1.2;
   let ans=rules(text);
   if(ans==null){
     if(sample){ busy=true; orb.busy=30; $("say").textContent="Analizando…";
       try{ ans=await askClaude(text); }catch(e){ ans = e&&e.code==="rate_limited" ? "Estoy recibiendo demasiados pedidos. Dame un momento y vuelve a intentar." : null; }
       busy=false; orb.busy=.5; }
-    if(ans==null) ans="No entendí ese pedido. Prueba con un distrito, una inmobiliaria, un año o “top proyectos por precio”. Escribe “ayuda” para ver más.";
+    if(ans==null) ans="No encontré eso en la base. Prueba con el nombre de un proyecto, una inmobiliaria, un distrito o una coordenada. Escribe “ayuda” para ver más.";
   }
-  if(!quiet||ans) say(ans);
+  say(ans);
 }
 $("cmd").addEventListener("submit",e=>{ e.preventDefault(); const q=$("q"); run(q.value); q.value=""; });
-$("segMet").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; state.metric=b.dataset.met; setPressed($("segMet"),"met",state.metric); render(); });
+$("segMet").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; setMetric(b.dataset.met); render(); });
 $("segDim").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; state.dim=b.dataset.dim; setPressed($("segDim"),"dim",state.dim); render(); });
-$("fichaX").addEventListener("click",()=>{ state.sel=null; render(); });
-$("btnVoz").addEventListener("click",()=>{ voice=!voice; $("btnVoz").setAttribute("aria-pressed",String(voice)); if(voice) say("Voz activada. Te escucho."); else { if(tts) tts.stop(); else try{ speechSynthesis.cancel(); }catch(e){} } });
+$("segPer").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; setPer(b.dataset.per); render(); });
+$("btnAl").addEventListener("click",()=>{ if(P.length) say(showAlerts()); });
+$("btnDatos").addEventListener("click",()=>{ state.sheet=!state.sheet; renderDos(); });
+$("sheetX").addEventListener("click",()=>{ if(state.view) closeDos(); else { state.sheet=false; renderDos(); } });
+$("btnInm").addEventListener("click",()=>{ if(P.length) say(showInms()); });
+$("btnVoz").addEventListener("click",()=>{ voice=!voice; $("btnVoz").setAttribute("aria-pressed",String(voice)); if(voice) say("Voz activada. Soy Atlas."); else { if(tts) tts.stop(); else try{ speechSynthesis.cancel(); }catch(e){} } });
+$("selVoz").addEventListener("change",e=>{ voz=e.target.value; try{ localStorage.setItem("atlas-voz",voz); }catch(err){} voice=true; $("btnVoz").setAttribute("aria-pressed","true"); say("Soy Atlas. Así sueno con esta voz."); });
 $("btnMic").addEventListener("click",()=>{ if(!dict) return; const on=$("btnMic").getAttribute("aria-pressed")==="true";
   if(on) dict.stop().catch(()=>{}); else dict.start({language:"es"}).catch(err=>{ if(err&&err.code==="not_granted") $("btnMic").hidden=true; }); });
-(async()=>{ const use=window.claude&&window.claude.use; if(!use) return;
-  window.claude.use("sample").then(s=>{ sample=s; });
-  window.claude.use("tts").then(t=>{ tts=t; });
-  window.claude.use("dictation").then(d=>{ if(!d) return; dict=d; $("btnMic").hidden=false;
+(()=>{ const c=window.claude; if(!c||!c.use) return;
+  c.use("sample").then(s=>{ sample=s; });
+  c.use("tts").then(t=>{ tts=t; });
+  c.use("dictation").then(d=>{ if(!d) return; dict=d; $("btnMic").hidden=false;
     d.onPartial(({text})=>{ $("q").value=text; }); d.onFinal(({text})=>{ $("q").value=""; run(text); });
     d.onState(({state:s})=>{ const on=s==="listening"||s==="starting"; $("btnMic").setAttribute("aria-pressed",String(on)); $("btnMic").textContent=on?"Escuchando…":"Hablar"; }); });
 })();
 
-/* ---------- loading data ---------- */
-function setData(projects,units,sampleFlag,label){
-  P=projects; U=units; UY=U.map(u=>yearOf(u[1])); maxSerial=U.reduce((m,u)=>Math.max(m,u[1]),0); isSample=sampleFlag;
-  state.f={dist:null,inm:null,dorms:null,y0:null,y1:null}; state.sel=null;
-  const st=$("status"); st.textContent=label; st.classList.toggle("full",!sampleFlag);
-  buildWorld(); buildIndex(); render(); focusFilter();
-}
-function num(x){ if(typeof x==="number") return x; x=String(x==null?"":x).trim(); if(!x) return 0; if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(x)) x=x.replace(/\./g,"").replace(",","."); else if(/^-?\d+,\d+$/.test(x)) x=x.replace(",","."); else x=x.replace(/,(?=\d{3}\b)/g,""); const v=parseFloat(x); return isFinite(v)?v:0; }
-function serial(x){ const s=String(x==null?"":x).trim(); if(/^\d{5}(\.\d+)?$/.test(s)) return Math.floor(+s);
-  let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/), d=null; if(m) d=Date.UTC(+m[3],+m[2]-1,+m[1]); else { m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) d=Date.UTC(+m[1],+m[2]-1,+m[3]); }
-  return d==null?0:Math.round((d-Date.UTC(1899,11,30))/864e5); }
-function loadCsv(file){
-  const st=$("status"); st.textContent="Leyendo "+file.name+"…"; let H=null, rows=0, bad=0; const projects=[], idx=new Map(), units=[];
-  const col=(row,...names)=>{ for(const n of names){ const k=H[norm(n)]; if(k!=null && row[k]!==undefined) return row[k]; } return ""; };
-  Papa.parse(file,{header:true,skipEmptyLines:true,chunk(res){
-      if(!H){ H={}; (res.meta.fields||[]).forEach(f=>{ H[norm(f)]=f; }); }
-      for(const row of res.data){ rows++;
-        const key=String(col(row,"Id_Proyecto","Nemonico-Proyecto","Nombre de Proyecto")).trim(), sv=serial(col(row,"Fecha de Venta"));
-        if(!key||!sv){ bad++; continue; }
-        let pi=idx.get(key);
-        if(pi==null){ pi=projects.length; idx.set(key,pi); projects.push({n:String(col(row,"Nombre de Proyecto")).trim()||key, inm:String(col(row,"Inmobiliaria")).trim()||"Sin dato",
-          d:String(col(row,"Distrito")).trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())||"Sin dato", s:String(col(row,"Sector")).trim(), lat:num(col(row,"Latitud")), lon:num(col(row,"Longitud")),
-          fase:String(col(row,"Fase de Proyecto")).trim(), nse:String(col(row,"NSE")).trim(), ut:Math.round(num(col(row,"Cantidad de Unidades Totales"))), ini:serial(col(row,"Fecha de Inicio de Venta"))}); }
-        units.push([pi,sv,Math.round(num(col(row,"Dormitorios","Cantidad de Dormitorios"))),num(col(row,"Área Total","Area Total")),Math.round(num(col(row,"Precio por m2 - Venta Solarizado","Precio de Venta x m2 S/."))),Math.round(num(col(row,"Precio de Venta Solarizado Neto","Precio de Venta")))]);
-      }
-      st.textContent="Leyendo… "+fmtN(rows)+" filas";
-    },
-    complete(){ if(!units.length){ st.textContent="No encontré ventas en ese archivo"; say("No pude leer ventas en ese archivo. Necesito el CSV del CODIP con sus columnas originales, como Id_Proyecto, Fecha de Venta, Distrito, Latitud y Longitud."); return; }
-      setData(projects,units,false,"Archivo completo · "+fmtN(units.length)+" ventas · "+fmtN(projects.length)+" proyectos");
-      say("Base cargada: "+fmtN(units.length)+" ventas en "+fmtN(projects.length)+" proyectos, hasta "+dateOf(maxSerial)+"."+(bad?" Dejé fuera "+fmtN(bad)+" filas sin proyecto o sin fecha de venta.":"")); },
-    error(){ st.textContent="No se pudo leer el archivo"; } });
-}
-$("btnCsv").addEventListener("click",()=>$("file").click());
-$("file").addEventListener("change",e=>{ if(e.target.files[0]) loadCsv(e.target.files[0]); e.target.value=""; });
-addEventListener("dragover",e=>{ e.preventDefault(); $("drop").hidden=false; });
-addEventListener("dragleave",e=>{ if(!e.relatedTarget) $("drop").hidden=true; });
-addEventListener("drop",e=>{ e.preventDefault(); $("drop").hidden=true; const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) loadCsv(f); });
-
-resize(); aggregate(); requestAnimationFrame(tick);
-Promise.all([fetch("proyectos.json").then(r=>r.json()),fetch("ventas.json").then(r=>r.json())]).then(([p,u])=>{
-  setData(p,u,true,"Muestra parcial, no representativa · "+fmtN(u.length)+" ventas · "+fmtN(p.length)+" proyectos");
-  say("Sala lista. Tengo una muestra parcial del CODIP: "+fmtN(u.length)+" ventas en "+fmtN(p.length)+" proyectos. No es representativa del mercado, así que toma sus precios como demostración. Carga el CSV completo para ver los datos reales, o pídeme algo.");
-}).catch(()=>{ $("status").textContent="Sin datos · carga el CSV del CODIP"; say("No pude abrir la muestra. Carga el CSV del CODIP con el botón de arriba."); });
+/* ---------- loading ---------- */
+resize(); requestAnimationFrame(tick);
+fetch("base.json").then(r=>r.json()).then(rows=>{
+  P=rows.slice(1); M=0;
+  P.forEach(p=>{ const [x,z]=toXZ(p.la,p.lo); p.x=x; p.z=z; p.tot=0; p.vh=0; p.ps=p.ps||0; for(const k in p.d){ p.tot+=p.d[k][0]; p.vh+=p.d[k][1]; }
+    p.key=norm(p.n+" "+p.e+" "+(p.a||"")+" "+p.di); for(let k=0;k<p.u.length;k+=7) if(p.u[k+2]&&p.u[k+3]>M) M=p.u[k+3]; });
+  P.forEach(p=>{ p.stock=0; p.n6=0; p.n12=0; const pm=[],tk=[]; for(let k=0;k<p.u.length;k+=7){ if(!p.u[k+2]){ p.stock++; continue; } const m=p.u[k+3]; if(m>M-6) p.n6++; if(m>M-12){ p.n12++; if(p.u[k+4]>1000) pm.push(p.u[k+4]); if(p.u[k+5]>0) tk.push(p.u[k+5]*100); } }
+    p.pm12=median(pm); p.tk12=median(tk); });
+  corte=MESL[M%12]+" "+(2025+Math.floor(M/12)); setPer("12");
+  const st=$("status"); st.textContent="Actualizado a "+corte; st.appendChild(el("small",null,fmtN(P.length)+" proyectos · ventas desde ene-2025 · mercado: CODIP · Desarrolladora: Evolta"));
+  buildWorld(); buildIndex(); buildAlerts(); render(); focusFilter();
+  say("Hola, soy Atlas. Tengo el CODIP actualizado a "+corte+": "+fmtN(P.length)+" proyectos, "+fmtN(A.all.n)+" ventas en los últimos 12 meses y "+fmtN(A.all.st)+" unidades en stock. Hay "+ALERT.nw.length+" proyectos nuevos este mes; toca Alertas para verlos. Pídeme un proyecto, una inmobiliaria o dame una coordenada.");
+}).catch(()=>{ $("status").textContent="No pude abrir la base"; $("say").textContent="No pude abrir la base del CODIP. Vuelve a cargar la página."; });
 })();
 </script>
