@@ -1,3 +1,4 @@
-# Datos del CODIP: no se versionan. La pagina los pide al cargar el CSV.
+# Datos del CODIP: no se versionan.
+base.json
 proyectos.json
 ventas.json
