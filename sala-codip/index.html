@@ -18,15 +18,24 @@
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:14px;overflow:hidden;position:relative}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #scene.drag{cursor:grabbing}
-.hud{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:10px;
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#tags > *{position:absolute;left:0;top:0;will-change:transform}
+.pin{pointer-events:auto;cursor:pointer;border:2px solid #fff;background:var(--amber);color:#fff;font:700 12.5px var(--display);min-width:24px;height:24px;padding:0 5px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.45);margin:-30px 0 0 -12px}
+.pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:8px;background:#fff;margin-left:-1px}
+.pin.nw{background:#d92d20}
+.call{margin:-98px 0 0 -14px;background:rgba(15,23,32,.9);color:#fff;border-right:3px solid var(--amber);border-radius:6px 0 0 6px;padding:6px 10px 7px;font:500 12.5px var(--display);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.call b{display:block;font:700 15px var(--display);margin-bottom:2px}
+.call i{font-style:normal;color:#ffb37a;font-weight:700}
+.call::before{content:"";position:absolute;right:-17px;top:100%;width:20px;height:2px;background:var(--amber);transform-origin:left center;transform:rotate(38deg)}
+.hud{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:10px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .hud button,.hud input,.hud select,.hud .panel,.hud .dock,.hud .top > *{pointer-events:auto}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.brand{font-family:var(--brand);font-weight:700;font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:#dfe8f0;line-height:1.1}
-.brand em{font-style:normal;font-weight:900;font-size:34px;letter-spacing:.2em;color:var(--amber);text-shadow:0 0 18px rgba(242,106,10,.55);margin-right:4px}
-.brand small{display:block;font:400 12.5px var(--mono);letter-spacing:.02em;margin-top:3px;color:#c3d0dc;text-transform:none}
+.brand{font-family:var(--brand);font-weight:700;font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:#dfe8f0;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.brand em{font-style:normal;font-weight:900;font-size:32px;letter-spacing:.1em;color:var(--amber);text-shadow:0 0 18px rgba(242,106,10,.55);margin-right:4px}
+.brand small{display:block;text-shadow:0 1px 3px rgba(0,0,0,.7);color:#eef3f7 !important;font:400 12.5px var(--mono);letter-spacing:.02em;margin-top:3px;color:#c3d0dc;text-transform:none}
 .status{font:500 13px var(--display);letter-spacing:.06em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--amber);padding:5px 10px;border-radius:2px}
 .status small{display:block;font:400 12px var(--mono);letter-spacing:0;color:var(--ink2)}
 .spacer{flex:1}
@@ -113,8 +122,8 @@ td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150
 #tip b{display:block;font:600 13px var(--display);color:var(--ink)}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:6px;font:400 12px var(--mono);color:#b4c3d1;white-space:nowrap;background:rgba(20,30,41,.85);padding:2px 10px;border-radius:10px}
 .hbar{display:flex;align-items:center;gap:4px;max-width:880px;margin:0 auto 6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
-.hbar span{font:600 12.5px var(--display);color:#dfe8f0;margin-right:4px;white-space:nowrap}
-.hbar button{flex:none;font:600 12.5px var(--display);color:#dfe8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);padding:5px 11px;border-radius:14px;cursor:pointer}
+.hbar span{font:600 12.5px var(--display);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);margin-right:4px;white-space:nowrap}
+.hbar button{flex:none;font:600 12.5px var(--display);color:#dfe8f0;background:rgba(20,30,41,.72);border:1px solid rgba(255,255,255,.35);padding:5px 11px;border-radius:14px;cursor:pointer}
 .hbar button:hover{border-color:#fff}
 .hbar button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
 .card .pb{grid-column:2 / -1;display:flex;align-items:center;gap:8px;margin-top:3px;font:500 11px var(--display);color:var(--ink3)}
@@ -151,7 +160,7 @@ td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150
   .brand{font-size:11px;flex:1}
   .brand em{font-size:24px}
   .brand small,.spacer,#selVoz,#selFont,.hint{display:none}
-  #btnFull{display:none}
+  #btnFull,#btnSky{display:none}
   .status{order:5;flex:1 1 100%;font-size:12.5px;padding:4px 8px}
   .status small{display:inline;margin-left:6px}
   .btn{padding:6px 8px;font-size:12.5px}
@@ -178,17 +187,19 @@ td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150
 @media (prefers-reduced-motion:reduce){.row .bar i,.col{transition:none}}
 </style>
 
+<div id="tags"></div>
 <canvas id="scene" aria-label="Maqueta 3D de Lima: cada proyecto del CODIP es un edificio con la altura de sus pisos"></canvas>
 
 <div class="hud">
   <div class="top">
-    <div class="brand"><em>Atlas</em> CODIP<small>Mercado de departamentos de Lima y Callao</small></div>
+    <div class="brand"><em>A.T.L.A.S.</em> CODIP<small>Análisis Territorial de Lanzamientos y Absorción del Sector · departamentos de Lima y Callao</small></div>
     <span class="status" id="status">Cargando la base…</span>
     <span class="spacer"></span>
     <button class="btn alert" id="btnAl">Alertas</button>
     <button class="btn" id="btnDist">Distritos</button>
     <button class="btn" id="btnInm">Inmobiliarias</button>
     <button class="btn mob" id="btnDatos" aria-pressed="false">Datos</button>
+    <button class="btn" id="btnSky" title="Cambia entre la hora real de Lima, día, atardecer y noche">Cielo</button>
     <button class="btn" id="btnFull" aria-pressed="false" title="Ver en pantalla completa">Pantalla completa</button>
     <button class="btn" id="btnVoz" aria-pressed="false" title="Que Atlas responda en voz alta">Voz</button>
     <select class="btn" id="selFont" aria-label="Tipo de letra" title="Elige el tipo de letra"><option value="Sora">Letra 1</option><option value="Manrope">Letra 2</option><option value="Exo 2">Letra 3</option><option value="Inter">Letra 4</option><option value="Georgia">Letra 5</option></select>
@@ -263,7 +274,7 @@ td small{display:block;font:400 11px var(--mono);color:var(--ink3);max-width:150
     <div class="hbar" id="hbar"><span>Edificio más alto =</span><button data-met="pisos" aria-pressed="true">más pisos</button><button data-met="ventas">más ventas</button><button data-met="stock">más stock</button><button data-met="pm2">mayor S/ m²</button><button data-met="ticket">mayor ticket</button></div>
     <div class="hint">Arrastra para girar · rueda para acercar · W A S D para caminar · clic en un edificio: ficha · doble clic en el piso: competencia a 1 km</div>
     <div class="dock">
-      <div class="say"><span class="who">ATLAS</span><p id="say" aria-live="polite"></p></div>
+      <div class="say"><span class="who">A.T.L.A.S.</span><p id="say" aria-live="polite"></p></div>
       <form class="cmd" id="cmd" autocomplete="off">
         <input id="q" type="text" placeholder="“proyectos de Abril en Jesús María” · “-12.0931, -77.0465” · “competencia de Dorué” · “inmobiliarias”" aria-label="Orden para Atlas">
         <button class="btn" type="button" id="btnMic" hidden aria-pressed="false">Hablar</button>
@@ -329,11 +340,8 @@ const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.setClearColor(BG,1);
 const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(BG,0.007);
-scene.add(new THREE.AmbientLight(0xdfe6f2,.62)); { const d=new THREE.DirectionalLight(0xffd0a0,.75); d.position.set(-60,28,22); scene.add(d); }
+const ambL=new THREE.AmbientLight(0xdfe6f2,.62), sunL=new THREE.DirectionalLight(0xffd0a0,.75); scene.add(ambL,sunL); const SKY={em:.9,dir:[-1,.06,-.2],mode:"auto",now:""}, skyParts={};
 /* dusk over Lima: navy sky warming to orange at the horizon, the Pacific to the west, lit windows on every tower */
-{ const c=document.createElement("canvas"); c.width=4; c.height=256; const x=c.getContext("2d"), g=x.createLinearGradient(0,0,0,256);
-  g.addColorStop(0,"#0e1726"); g.addColorStop(.28,"#1c2a44"); g.addColorStop(.44,"#5b4a5c"); g.addColorStop(.52,"#d9792f"); g.addColorStop(.58,"#3a3540"); g.addColorStop(1,"#1b2430");
-  x.fillStyle=g; x.fillRect(0,0,4,256); scene.background=new THREE.CanvasTexture(c); }
 const WIN=[4,8,12,16,20,26,32,40].map(fl=>{ const mk=lit=>{ const c=document.createElement("canvas"); c.width=48; c.height=fl*8; const x=c.getContext("2d"); x.fillStyle=lit?"#000":"#f4f6f8"; x.fillRect(0,0,48,fl*8);
     let sd=fl*7919; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
     for(let r=0;r<fl;r++) for(let k=0;k<3;k++){ const on=rnd()<.3; if(lit){ if(on){ x.fillStyle="#ffd9a0"; x.fillRect(3+k*15,r*8+2,11,4); } } else { x.fillStyle=on?"#ffe6bd":"#4d6278"; x.fillRect(3+k*15,r*8+2,11,4); } }
@@ -343,13 +351,30 @@ const cam={ tx:0,tz:0, th:0.5, ph:1.2, r:40, gtx:0,gtz:0, gth:0.5, gph:1.2, gr:4
 const AMBER=0xf26a0a, GEO={lat:-12.09,lon:-77.03,k:Math.cos(-12.09*Math.PI/180)};
 const toXZ=(lat,lon)=>[(lon-GEO.lon)*111.32*GEO.k, -(lat-GEO.lat)*110.57];
 
-{ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:0x222b36})); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; scene.add(floor); }
+{ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),(skyParts.floor=new THREE.MeshBasicMaterial({color:0x222b36}))); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; scene.add(floor); }
 const grid=new THREE.GridHelper(160,160,0x4a6178,0x2b3d4f); grid.material.transparent=true; grid.material.opacity=.3; scene.add(grid);
 { const co=[[-10.4,-77.5],[-11.80,-77.17],[-11.95,-77.14],[-12.03,-77.15],[-12.05,-77.155],[-12.072,-77.17],[-12.078,-77.12],[-12.088,-77.095],[-12.105,-77.07],[-12.122,-77.045],[-12.135,-77.03],[-12.15,-77.025],[-12.165,-77.035],[-12.19,-77.04],[-12.21,-77.02],[-12.25,-76.96],[-12.32,-76.88],[-13.4,-76.2]];
   const sh=new THREE.Shape(); co.forEach(([la,lo],k)=>{ const [x,z]=toXZ(la,lo); if(k) sh.lineTo(x,-z); else sh.moveTo(x,-z); }); sh.lineTo(-300,-300); sh.lineTo(-300,300); sh.closePath();
-  const sea=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x15344c})); sea.rotation.x=-Math.PI/2; sea.position.y=-.005; scene.add(sea);
+  const sea=new THREE.Mesh(new THREE.ShapeGeometry(sh),(skyParts.sea=new THREE.MeshBasicMaterial({color:0x15344c}))); sea.rotation.x=-Math.PI/2; sea.position.y=-.005; scene.add(sea);
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(co.map(([la,lo])=>{ const [x,z]=toXZ(la,lo); return new THREE.Vector3(x,.02,z); })),new THREE.LineBasicMaterial({color:0x9fc3d8,transparent:true,opacity:.7})); scene.add(ln); }
 for(const r of [5,10,20,30,40]){ const m=new THREE.Mesh(new THREE.RingGeometry(r-.03,r+.03,160),new THREE.MeshBasicMaterial({color:0x7f9bb3,transparent:true,opacity:.35,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=.01; scene.add(m); }
+/* the sky follows Lima's clock: blue day with the sun, orange dusk, night with the moon and lit windows */
+const SKIES={
+  dia:{st:[[0,"#2468b8"],[.42,"#7db8e8"],[.52,"#dcecf5"],[.56,"#9aa79f"],[1,"#8c988f"]],fog:0xb9c9d2,fd:.0035,floor:0x8f9b92,sea:0x2c7db1,grid:.16,amb:[0xffffff,.82],sun:[0xfff3d6,.7,-30,70,20],em:0,dir:[-.45,.5,-.74],disc:[0xfff6c8,30],lb:"Día"},
+  tarde:{st:[[0,"#0e1726"],[.28,"#1c2a44"],[.44,"#5b4a5c"],[.52,"#d9792f"],[.58,"#3a3540"],[1,"#1b2430"]],fog:0x232a36,fd:.007,floor:0x222b36,sea:0x15344c,grid:.3,amb:[0xdfe6f2,.62],sun:[0xffd0a0,.75,-60,28,22],em:.9,dir:[-.97,.07,-.2],disc:[0xff9a3d,38],lb:"Atardecer"},
+  noche:{st:[[0,"#04070d"],[.5,"#0f1a2e"],[.56,"#121b27"],[1,"#111923"]],fog:0x111923,fd:.007,floor:0x161e29,sea:0x0c2335,grid:.25,amb:[0x9db0d0,.5],sun:[0xbfd0ff,.35,40,50,-30],em:1.25,dir:[.5,.42,-.76],disc:[0xe9eefc,20],lb:"Noche"} };
+{ const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(.32,"rgba(255,255,255,1)"); g.addColorStop(.4,"rgba(255,255,255,.35)"); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(0,0,64,64);
+  skyParts.disc=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false})); scene.add(skyParts.disc); }
+function limaHour(){ const d=new Date(); return (d.getUTCHours()+d.getUTCMinutes()/60+19)%24; }
+function applySky(){ const h=limaHour(), k = SKY.mode!=="auto" ? SKY.mode : (h>=6.25&&h<17.4) ? "dia" : (h>=17.4&&h<18.9)||(h>=5.5&&h<6.25) ? "tarde" : "noche";
+  if(k===SKY.now) return; SKY.now=k; const S=SKIES[k];
+  const c=document.createElement("canvas"); c.width=4; c.height=256; const x=c.getContext("2d"), g=x.createLinearGradient(0,0,0,256); S.st.forEach(([p,col])=>g.addColorStop(p,col)); x.fillStyle=g; x.fillRect(0,0,4,256);
+  if(scene.background&&scene.background.dispose) scene.background.dispose(); scene.background=new THREE.CanvasTexture(c);
+  scene.fog.color.setHex(S.fog); scene.fog.density=S.fd; skyParts.floor.color.setHex(S.floor); skyParts.sea.color.setHex(S.sea); grid.material.opacity=S.grid;
+  ambL.color.setHex(S.amb[0]); ambL.intensity=S.amb[1]; sunL.color.setHex(S.sun[0]); sunL.intensity=S.sun[1]; sunL.position.set(S.sun[2],S.sun[3],S.sun[4]);
+  SKY.em=S.em; SKY.dir=S.dir; skyParts.disc.material.color.setHex(S.disc[0]); skyParts.disc.scale.set(S.disc[1],S.disc[1],1);
+  document.body.dataset.sky=k; const B=document.getElementById("btnSky"); if(B) B.textContent="Cielo: "+(SKY.mode==="auto"?"auto · ":"")+S.lb;
+  if(typeof cols!=="undefined" && cols.length && typeof render==="function") render(); }
 function textSprite(txt,color){
   const c=document.createElement("canvas"); c.width=512; c.height=96; const x=c.getContext("2d");
   x.font="700 42px Inter, 'Segoe UI', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
@@ -378,7 +403,7 @@ function updateWorld(){
     if(!b || (state.hl && !state.hl.has(i))){ m.userData.h=.04; m.userData.op=.25; m.material.color.copy(CN); m.material.emissiveIntensity=0; return; }
     const v=val(b,met), h = met==="pisos" ? .12+v*.135 : (met==="ventas"||met==="stock") ? .2+Math.sqrt(v)*.42 : v>0 ? .4+Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1)))*6 : .15;
     const pm=median(b.pm), on = state.sel===i || (state.picked && state.picked.has(i));
-    m.userData.h=h; m.userData.op = on ? 1 : .96; m.material.emissiveIntensity = on ? .25 : .9;
+    m.userData.h=h; m.userData.op = on ? 1 : .96; m.material.emissiveIntensity = on ? SKY.em*.3 : SKY.em;
     m.material.color.copy(on ? CA : pm ? ramp(pm) : CN);
     dTop.set(p.di,Math.max(dTop.get(p.di)||0,h)); });
   labels.forEach(s=>{ const on=dTop.has(s.userData.d); s.userData.y=(dTop.get(s.userData.d)||0)+1.2; s.material.opacity=on?.95:.25; });
@@ -475,6 +500,8 @@ function tick(now){
   for(const b of beams){ const u=b.userData; u.life=Math.max(0,u.life-dt); b.material.opacity=Math.min(.9,u.life*.6);
     if(u.to && u.life>0){ const a=b.geometry.attributes.position.array; a[0]=orb.position.x;a[1]=orb.position.y;a[2]=orb.position.z; a[3]=u.to.position.x;a[4]=u.to.scale.y;a[5]=u.to.position.z; b.geometry.attributes.position.needsUpdate=true; } }
   if(innerWidth>760){ const lean=Math.sin(cam.th)*3; document.querySelector(".col.left").style.transform="rotateY("+(9+lean)+"deg)"; $("colR").style.transform="rotateY("+(-9+lean)+"deg)"; }
+  skyParts.disc.position.set(cam.tx+SKY.dir[0]*280, SKY.dir[1]*280, cam.tz+SKY.dir[2]*280);
+  placeTags();
   renderer.render(scene,camera);
   requestAnimationFrame(tick);
 }
@@ -555,7 +582,18 @@ function projCard(i,k){ const p=P[i], c=el("button","card"); c.type="button";
   c.append(el("span","ix",String(k+1)),el("span","nm",p.n),el("span","rt",p.pm12?fmtS(p.pm12)+"/m²":"sin ventas 12 m"),sb,pb);
   c.addEventListener("click",()=>select(i,true)); return c; }
 let INM=[];
-function renderDos(){
+let TAGS=[];
+function syncTags(){ const T=$("tags"); T.innerHTML=""; TAGS=[]; if(!cols.length) return;
+  const pin=(i,txt,cls,ttl)=>{ const b=el("button","pin"+(cls?" "+cls:""),txt); b.type="button"; b.title=ttl; b.addEventListener("click",()=>select(i,true)); T.appendChild(b); TAGS.push({i,e:b}); };
+  if(state.view==="alerts") ALERT.nw.filter(a=>a.d<=1).slice(0,14).forEach(a=>pin(a.i,"nuevo","nw",P[a.i].n+" · nuevo en la base"));
+  else if(state.cands && state.candKind==="proj" && (state.view==="cands"||state.view==="inm"||state.view==="dist")) state.cands.slice(0,15).forEach((i,k)=>pin(i,String(k+1),"",P[i].n));
+  if(state.sel!=null){ const p=P[state.sel], c=el("div","call"), l=el("span"); c.appendChild(el("b",null,p.n));
+    l.append(document.createTextNode("quedan "),el("i",null,fmtN(p.stock)),document.createTextNode(" de "+fmtN(p.tot)+" · "),el("i",null,p.pm12?fmtS(p.pm12)+"/m²":"sin ventas"),document.createTextNode(" · "),el("i",null,fmt1(p.n6/6)),document.createTextNode(" und/mes")); c.appendChild(l); T.appendChild(c); TAGS.push({i:state.sel,e:c}); } }
+const _tv=new THREE.Vector3();
+function placeTags(){ if(!TAGS.length) return; const W=canvas.clientWidth, H=canvas.clientHeight;
+  for(const t of TAGS){ const m=cols[t.i]; _tv.set(m.position.x,m.scale.y+.15,m.position.z).project(camera);
+    if(_tv.z>1||_tv.z<-1){ t.e.style.display="none"; continue; } t.e.style.display=""; t.e.style.transform="translate("+((_tv.x+1)/2*W).toFixed(1)+"px,"+((1-_tv.y)/2*H).toFixed(1)+"px)"+(t.e.className==="call"?" translate(-100%,0)":""); } }
+function renderDos(){ syncTags();
   const D=$("dos"), R=$("colR"); D.innerHTML=""; const open=!!state.view; D.hidden=!open; R.classList.toggle("wide",open);
   R.querySelectorAll(".side").forEach(s=>{ s.hidden=open; });
   const mid=$("mid"); mid.classList.toggle("full",open); mid.classList.toggle("open",open||state.sheet); $("btnDatos").setAttribute("aria-pressed",String(state.sheet&&!open));
@@ -871,6 +909,7 @@ $("cmd").addEventListener("submit",e=>{ e.preventDefault(); const q=$("q"); run(
   B.addEventListener("click",()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement;
     try{ const r = on ? (document.exitFullscreen||document.webkitExitFullscreen).call(document) : can.call(de); if(r&&r.catch) r.catch(()=>say("Aquí no me dejan abrir la pantalla completa. Abre la página en una pestaña propia del navegador y pulsa F11.")); }catch(e){ say("Aquí no me dejan abrir la pantalla completa. Abre la página en una pestaña propia del navegador y pulsa F11."); } });
   ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); B.setAttribute("aria-pressed",String(on)); B.textContent=on?"Salir":"Pantalla completa"; })); }
+$("btnSky").addEventListener("click",()=>{ const o=["auto","dia","tarde","noche"]; SKY.mode=o[(o.indexOf(SKY.mode)+1)%4]; SKY.now=""; applySky(); });
 $("hbar").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; setMetric(b.dataset.met); render(); say("Listo: ahora el edificio más alto es el que tiene "+b.textContent+"."); });
 $("segMet").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; setMetric(b.dataset.met); render(); });
 $("segDim").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; state.dim=b.dataset.dim; setPressed($("segDim"),"dim",state.dim); render(); });
@@ -893,6 +932,7 @@ $("btnMic").addEventListener("click",()=>{ if(!dict) return; const on=$("btnMic"
 })();
 
 /* ---------- loading ---------- */
+applySky(); setInterval(applySky,120000);
 resize(); requestAnimationFrame(tick);
 fetch("base.json").then(r=>r.json()).then(rows=>{
   P=rows.slice(1); M=0;
