@@ -349,10 +349,23 @@ const orb=new THREE.Group(); scene.add(orb);
   const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"); const gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,"rgba(255,160,50,.85)"); gr.addColorStop(.35,"rgba(245,130,20,.35)"); gr.addColorStop(1,"rgba(245,130,20,0)"); x.fillStyle=gr; x.fillRect(0,0,128,128);
   orb.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); orb.glow.scale.set(6,6,1); orb.add(orb.glow);
-  orb.core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),new THREE.MeshBasicMaterial({color:0xff8a1c,wireframe:true})); orb.add(orb.core);
-  orb.heart=new THREE.Mesh(new THREE.SphereGeometry(.3,20,14),new THREE.MeshBasicMaterial({color:0xffb347})); orb.add(orb.heart);
-  orb.cloud=mk(1500,.8,1.0,.07,0xe8730c,.9);
-  orb.rings=[1.3,1.52,1.75].map((r,i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,.02,6,120),new THREE.MeshBasicMaterial({color:i===1?0xe6eef5:AMBER})); m.rotation.x=1.1+i*.75; m.rotation.y=i*.6; orb.add(m); return m; });
+  orb.heart=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshBasicMaterial({color:0xffc27a})); orb.add(orb.heart);
+  /* the brain: a slow-turning sphere of linked nodes. Idle it breathes; while it works the pulses run inward, while it speaks they run outward; an alert flashes it red. */
+  { const N=118, SH=84, R=1.3, pts=[], rad=[];
+    for(let i=0;i<N;i++){ let x,y,z,r; if(i<SH){ y=1-2*(i+.5)/SH; const s=Math.sqrt(1-y*y), t=i*2.39996; x=s*Math.cos(t); z=s*Math.sin(t); r=R; } else { y=Math.random()*2-1; const s=Math.sqrt(1-y*y), t=Math.random()*6.283; x=s*Math.cos(t); z=s*Math.sin(t); r=R*(.25+Math.random()*.6); }
+      pts.push([x*r,y*r,z*r]); rad.push(r/R); }
+    const seen=new Set(), ed=[]; pts.forEach((p,i)=>{ pts.map((q,j)=>[(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2,j]).sort((u,v)=>u[0]-v[0]).slice(1,i<SH?4:5).forEach(([,j])=>{ const k=i<j?i+"-"+j:j+"-"+i; if(!seen.has(k)){ seen.add(k); ed.push(i,j); } }); });
+    const ng=new THREE.BufferGeometry(); ng.setAttribute("position",new THREE.Float32BufferAttribute(pts.flat(),3)); ng.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(N*3),3));
+    const eg=new THREE.BufferGeometry(); eg.setAttribute("position",new THREE.Float32BufferAttribute(ed.flatMap(i=>pts[i]),3)); eg.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(ed.length*3),3));
+    const net=new THREE.Group(); net.add(new THREE.Points(ng,new THREE.PointsMaterial({size:.13,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+    net.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));
+    orb.add(net); orb.net=net; orb.alert=0; const lv=new Float32Array(N);
+    orb.think=(T,dt)=>{ orb.alert=Math.max(0,orb.alert-dt); const nc=ng.attributes.color.array, ec=eg.attributes.color.array, talk=orb.talk>0, work=orb.busy>0, red=orb.alert>0?.5+.5*Math.sin(T*9):0;
+      const cr=1, cg=.47*(1-red)+.1*red, cb=.08*(1-red)+.08*red;
+      for(let i=0;i<N;i++){ let v=.42+.14*Math.sin(T*1.3+i*1.7); if(work) v+=.75*Math.pow(Math.max(0,Math.sin(T*9+rad[i]*5.5)),4); else if(talk) v+=.75*Math.pow(Math.max(0,Math.sin(T*8-rad[i]*5.5)),4); lv[i]=v; nc[i*3]=cr*v; nc[i*3+1]=cg*v; nc[i*3+2]=cb*v; }
+      for(let k=0;k<ed.length;k++){ const v=lv[ed[k]]*.55; ec[k*3]=cr*v; ec[k*3+1]=cg*v; ec[k*3+2]=cb*v; }
+      ng.attributes.color.needsUpdate=true; eg.attributes.color.needsUpdate=true;
+      net.rotation.y+=dt*(work?1.6:.28); net.rotation.x=Math.sin(T*.25)*.18; net.scale.setScalar(1+(talk?Math.sin(T*8)*.04:0)); }; }
   orb.position.set(0,8,0); orb.goal=new THREE.Vector3(0,8,0); orb.busy=0; orb.talk=0; }
 const beams=[];
 for(let i=0;i<8;i++){ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));
@@ -411,11 +424,10 @@ function tick(now){
   const ls=Math.max(.8,Math.min(1.7,cam.r/13)), far=cam.r>30, mid2=cam.r>17;
   for(const s of labels){ s.position.y+=((s.userData.y||1)-s.position.y)*k; s.scale.set(4.4*ls,.82*ls,1); s.visible=!(far&&s.userData.np<25) && !(mid2&&s.userData.np<8); }
   orb.busy=Math.max(0,orb.busy-dt); orb.talk=Math.max(0,orb.talk-dt);
-  const spin=orb.busy>0?4.5:.7, os=Math.max(.75,Math.min(3,cam.r/22));
+  const os=Math.max(.75,Math.min(3,cam.r/22));
   orb.position.lerp(orb.goal,reduce?1:1-Math.pow(.02,dt)); if(!reduce) orb.position.y+=Math.sin(T*1.4)*.004;
-  orb.cloud.rotation.y+=dt*spin*.5; orb.core.rotation.y-=dt*spin; orb.core.rotation.x+=dt*.4;
-  orb.rings[0].rotation.z+=dt*spin; orb.rings[1].rotation.z-=dt*spin*.7; orb.rings[1].rotation.x+=dt*.3; orb.rings[2].rotation.y+=dt*spin*.4;
-  const pulse=1+(orb.talk>0?Math.sin(T*14)*.1:0)+(orb.busy>0?.15:0); orb.scale.setScalar(os); orb.cloud.scale.setScalar(pulse); orb.heart.scale.setScalar(1+(orb.talk>0?Math.sin(T*18)*.3:Math.sin(T*2)*.08)); orb.glow.scale.setScalar(6*pulse);
+  orb.think(T,reduce?0:dt);
+  orb.scale.setScalar(os); orb.heart.scale.setScalar(1+(orb.talk>0?Math.sin(T*16)*.35:Math.sin(T*2)*.1)); orb.glow.scale.setScalar(5.2+(orb.talk>0?Math.sin(T*8)*.5:0)+(orb.busy>0?.6:0));
   for(const b of beams){ const u=b.userData; u.life=Math.max(0,u.life-dt); b.material.opacity=Math.min(.9,u.life*.6);
     if(u.to && u.life>0){ const a=b.geometry.attributes.position.array; a[0]=orb.position.x;a[1]=orb.position.y;a[2]=orb.position.z; a[3]=u.to.position.x;a[4]=u.to.scale.y;a[5]=u.to.position.z; b.geometry.attributes.position.needsUpdate=true; } }
   if(innerWidth>760){ const lean=Math.sin(cam.th)*3; document.querySelector(".col.left").style.transform="rotateY("+(9+lean)+"deg)"; $("colR").style.transform="rotateY("+(-9+lean)+"deg)"; }
@@ -644,7 +656,7 @@ function buildAlerts(){
   ALERT.nw.sort((a,b)=>a.d-b.d); ALERT.out.sort((a,b)=>(a.d>1)-(b.d>1)||Math.abs(b.dev)-Math.abs(a.dev));
   $("btnAl").textContent="Alertas · "+(ALERT.nw.length+ALERT.out.length);
 }
-function showAlerts(){ clearPt(); state.f.inm=null; state.f.dist=null; go("alerts"); state.back=[]; state.sel=null; state.cands=null; state.hl=new Set(ALERT.nw.map(a=>a.i)); render(); focusFilter();
+function showAlerts(){ orb.alert=4; clearPt(); state.f.inm=null; state.f.dist=null; go("alerts"); state.back=[]; state.sel=null; state.cands=null; state.hl=new Set(ALERT.nw.map(a=>a.i)); render(); focusFilter();
   const c1=ALERT.nw.filter(a=>a.d<=1), o1=ALERT.out.filter(o=>o.d<=1);
   return "En "+corte+" entraron "+ALERT.nw.length+" proyectos nuevos a la base"+(c1.length?"; "+c1.length+" están a menos de 1 km de un proyecto de Desarrolladora: "+c1.slice(0,4).map(a=>P[a.i].n+", a "+Math.round(a.d*1000)+" m de "+P[a.b].n).join("; "):"; ninguno a menos de 1 km de un proyecto de Desarrolladora")+". Además hay "+ALERT.out.length+" ventas fuera de rango en el mes"+(o1.length?", "+o1.length+" de ellas en proyectos a menos de 1 km de los nuestros":"")+". Los nuevos están resaltados en el mapa."; }
 function clearPt(){ state.pt=null; state.picked=null; pin.visible=false; }
